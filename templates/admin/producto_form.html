@@ -1,0 +1,109 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ 'Editar' if p else 'Nuevo' }} producto{% endblock %}
+{% block admin %}
+{# valores: lo enviado (si hubo error) o lo guardado #}
+{% macro v(campo, defecto='') -%}{{ f.get(campo, defecto) if f else (p[campo] if p and p[campo] is not none else defecto) }}{%- endmacro %}
+{% macro marcado(campo, defecto=False) -%}{% if f %}{{ 'checked' if f.get(campo) }}{% elif p %}{{ 'checked' if p[campo] }}{% elif defecto %}checked{% endif %}{%- endmacro %}
+<nav class="migas"><a href="{{ url_for('admin.productos') }}">Productos</a> › {{ p.nombre if p else 'Nuevo' }}</nav>
+<h1>{{ 'Editar producto' if p else 'Nuevo producto' }}</h1>
+{% if errores %}<ul class="errores" role="alert">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form class="tarjeta" method="post" enctype="multipart/form-data" id="form-producto">
+  {{ csrf() }}
+  <div class="campos-2">
+    <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" required value="{{ v('nombre') }}"></div>
+    <div class="campo"><label for="sku">SKU</label><input id="sku" name="sku" type="text" required value="{{ v('sku') }}" placeholder="ANZ-XXX-00"></div>
+  </div>
+  <div class="campos-2">
+    <div class="campo"><label for="slug">Slug (URL)</label><input id="slug" name="slug" type="text" value="{{ v('slug') }}" data-auto="{{ 'no' if p else 'si' }}"><p class="ayuda">Se genera solo a partir del nombre.</p></div>
+    <div class="campo"><label for="categoria_id">Categoría</label>
+      <select id="categoria_id" name="categoria_id" required>
+        {% set cat_sel = v('categoria_id')|string %}
+        {% for c in categorias %}<option value="{{ c.id }}" data-slug="{{ c.slug }}" {% if cat_sel == c.id|string %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+      </select></div>
+  </div>
+  <div class="campo"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion">{{ v('descripcion') }}</textarea></div>
+  <div class="campos-3">
+    <div class="campo"><label for="precio">Precio sin IVA (MXN)</label><input id="precio" name="precio" type="number" min="0" step="0.01" required value="{{ v('precio') }}"></div>
+    <div class="campo"><label for="existencias">Existencias{% if p %} (usa Inventario){% else %} iniciales{% endif %}</label>
+      <input id="existencias" name="existencias" type="number" min="0" step="1" value="{{ v('existencias', 0) }}" {% if p %}disabled{% endif %}></div>
+    <div class="campo"><label for="stock_minimo">Mínimo de existencias</label><input id="stock_minimo" name="stock_minimo" type="number" min="0" step="1" value="{{ v('stock_minimo', 5) }}"></div>
+  </div>
+  <div class="campos-3">
+    <div class="campo"><label for="tamano">Tamaño</label><input id="tamano" name="tamano" type="text" value="{{ v('tamano') }}"></div>
+    <div class="campo"><label for="material">Material</label><input id="material" name="material" type="text" value="{{ v('material') }}"></div>
+    <div class="campo"><label for="peso_g">Peso (g)</label><input id="peso_g" name="peso_g" type="number" min="0" step="0.1" value="{{ v('peso_g') }}"></div>
+  </div>
+  <div class="campos-3">
+    <div class="campo"><label for="tipo_agua">Uso</label>
+      <select id="tipo_agua" name="tipo_agua">{% set ta = v('tipo_agua') %}<option value="">—</option>
+        {% for val, txt in tipos_agua %}<option value="{{ val }}" {% if ta == val %}selected{% endif %}>{{ txt }}</option>{% endfor %}</select></div>
+    <div class="campo"><label class="check"><input type="checkbox" name="destacado" value="1" {{ marcado('destacado') }}> Destacado en el inicio</label></div>
+    <div class="campo"><label class="check"><input type="checkbox" name="activo" value="1" {{ marcado('activo', True) }}> Visible en la tienda</label></div>
+  </div>
+
+  <h2>Imagen</h2>
+  <div class="campos-2">
+    <div class="campo"><label for="imagen">Elegir una imagen existente</label>
+      <select id="imagen" name="imagen">{% set im = v('imagen') %}<option value="">—</option>
+        {% for ruta in imagenes %}<option value="{{ ruta }}" {% if ruta == im %}selected{% endif %}>{{ ruta.split('/')[-1] }}</option>{% endfor %}</select></div>
+    <div class="campo"><label for="imagen_archivo">…o subir una (PNG, JPG o WEBP, máx. 2 MB)</label><input id="imagen_archivo" name="imagen_archivo" type="file" accept="image/png,image/jpeg,image/webp"></div>
+  </div>
+  {% if v('imagen') %}<img id="vista-imagen" class="vista-previa" src="{{ url_for('static', filename=v('imagen')) }}" alt="Vista previa" width="200" height="150">{% endif %}
+
+  <section id="seccion-peces" class="mt">
+    <h2>Peces que atrae (solo anzuelos)</h2>
+    <p class="chico texto-gris">Elige el nivel de atracción (★ a ★★★) y una frase breve del porqué. Deja “—” si no lo atrae.</p>
+    <div class="peces-form">
+      {% for pez in peces %}
+      {% set rel = relaciones.get(pez.id) %}
+      {% set nivel = (f.get('nivel_' ~ pez.id) if f else (rel.nivel if rel else 0))|int %}
+      <div class="pez-fila">
+        <img src="{{ url_for('static', filename=pez.carpeta_frames ~ '/nado-1.svg') }}" alt="" width="60" height="33">
+        <strong>{{ pez.nombre }}</strong>
+        <select name="nivel_{{ pez.id }}" aria-label="Nivel para {{ pez.nombre }}">
+          {% for n, t in [(0, '—'), (1, '★'), (2, '★★'), (3, '★★★')] %}<option value="{{ n }}" {% if n == nivel %}selected{% endif %}>{{ t }}</option>{% endfor %}
+        </select>
+        <input type="text" name="motivo_{{ pez.id }}" placeholder="¿Por qué lo atrae?" value="{{ f.get('motivo_' ~ pez.id, '') if f else (rel.motivo if rel and rel.motivo else '') }}" aria-label="Motivo para {{ pez.nombre }}">
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="fila mt">
+    <button class="btn btn-coral" type="submit">Guardar producto</button>
+    <a href="{{ url_for('admin.productos') }}">Cancelar</a>
+    {% if p %}<a class="btn btn-borde btn-chico" href="{{ url_for('admin.movimiento', pid=p.id) }}">Movimientos de inventario</a>{% endif %}
+  </div>
+</form>
+
+{% if p %}
+<section class="tarjeta mt" id="galeria">
+  <h2>Galería de fotos</h2>
+  <p class="chico texto-gris">La primera es la foto principal (la que se ve en el catálogo). En la ficha del producto el cliente puede ver todas.</p>
+  <div class="galeria-admin">
+    {% for im in galeria %}
+    <div class="galeria-admin-item">
+      <img src="{{ url_for('static', filename=im.ruta) }}" alt="{{ im.alt or '' }}" width="160" height="120">
+      {% if loop.first %}<span class="insignia disponible">Principal</span>{% endif %}
+      {% if im.autor %}<small class="texto-gris">{{ im.autor }} · {{ im.licencia }}</small>{% endif %}
+      {% if im.id %}
+      <div class="fila">
+        {% if not loop.first %}
+        <form method="post" action="{{ url_for('admin.imagen_accion', pid=p.id, iid=im.id, accion='principal') }}">{{ csrf() }}<button class="btn-texto" type="submit">Hacer principal</button></form>
+        {% endif %}
+        <form method="post" action="{{ url_for('admin.imagen_accion', pid=p.id, iid=im.id, accion='quitar') }}" data-confirmar="¿Quitar esta foto de la galería?">{{ csrf() }}<button class="btn-texto" type="submit">Quitar</button></form>
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  <form method="post" enctype="multipart/form-data" action="{{ url_for('admin.imagen_agregar', pid=p.id) }}" class="campos-3 mt">
+    {{ csrf() }}
+    <div class="campo"><label for="foto-archivo">Agregar foto (PNG, JPG o WEBP, máx. 2 MB)</label><input id="foto-archivo" name="archivo" type="file" accept="image/png,image/jpeg,image/webp" required></div>
+    <div class="campo"><label for="foto-alt">Descripción de la foto</label><input id="foto-alt" name="alt" type="text" maxlength="150" placeholder="Ej. Detalle del mango de la caña"></div>
+    <div class="campo"><button class="btn btn-turquesa" type="submit">Subir foto</button></div>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

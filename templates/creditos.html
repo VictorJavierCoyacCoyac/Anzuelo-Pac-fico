@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block titulo %}Créditos de las fotos{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <h1>Créditos de las fotos</h1>
+  <p class="texto-gris">Las fotos de productos son ilustrativas: muestran un artículo del mismo tipo, no necesariamente la marca o el modelo exacto. Provienen de <a href="https://commons.wikimedia.org/" rel="noopener" target="_blank">Wikimedia Commons</a> y de Flickr (a través de <a href="https://openverse.org/" rel="noopener" target="_blank">Openverse</a>) con licencias libres —dominio público, CC0, CC BY, CC BY-SA y CC BY-NC— y se usan aquí con fines académicos, sin fines de lucro. Haz clic en el autor para ver la foto original y su licencia. El logo, los íconos, los anzuelos del laboratorio y los peces animados son ilustraciones propias.</p>
+  {% if fotos %}
+  <div class="tabla-envoltura tarjeta">
+    <table class="tabla">
+      <thead><tr><th>Foto</th><th>Producto</th><th>Autor</th><th>Licencia</th></tr></thead>
+      <tbody>
+        {% for f in fotos %}
+        <tr>
+          <td><img src="{{ url_for('static', filename=f.ruta) }}" alt="" width="80" height="60" class="credito-mini"></td>
+          <td><a href="{{ url_for('tienda.producto', slug=f.slug) }}">{{ f.nombre }}</a></td>
+          <td><a href="{{ f.fuente_url }}" rel="noopener" target="_blank">{{ f.autor }}</a></td>
+          <td>{{ f.licencia }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p>Por ahora todas las imágenes son ilustraciones propias.</p>
+  {% endif %}
+</div>
+{% endblock %}

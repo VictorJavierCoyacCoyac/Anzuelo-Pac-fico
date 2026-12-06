@@ -1,0 +1,18 @@
+{# Formulario corto de registro; se usa en /cuenta/registro y junto al inicio de sesión. #}
+{% macro form_registro(form, siguiente=None, prefijo='r') %}
+<form method="post" action="{{ url_for('cuenta.registro', next=siguiente) }}" class="form-registro" data-form-registro>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <div class="campo"><label for="{{ prefijo }}-nombre">Nombre</label>
+    <input id="{{ prefijo }}-nombre" name="nombre" type="text" required minlength="2" maxlength="80" autocomplete="name" value="{{ form.get('nombre', '') }}"></div>
+  <div class="campo"><label for="{{ prefijo }}-email">Correo electrónico</label>
+    <input id="{{ prefijo }}-email" name="email" type="email" required maxlength="120" autocomplete="email" value="{{ form.get('email', '') }}"></div>
+  <div class="campo"><label for="{{ prefijo }}-password">Contraseña</label>
+    <div class="con-boton">
+      <input id="{{ prefijo }}-password" name="password" type="password" required minlength="8" autocomplete="new-password" aria-describedby="{{ prefijo }}-ayuda">
+      <button type="button" class="btn-texto" data-ver-password aria-pressed="false">Mostrar</button>
+    </div>
+    <p class="ayuda" id="{{ prefijo }}-ayuda">Mínimo 8 caracteres, con letras y números.</p></div>
+  <button class="btn btn-coral btn-bloque" type="submit">Crear mi cuenta</button>
+  <button class="btn btn-borde btn-chico btn-bloque mt-chico" type="button" data-llenar-registro>Llenar con datos de prueba</button>
+</form>
+{% endmacro %}

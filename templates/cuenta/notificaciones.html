@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Notificaciones{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <div class="fila-entre mt">
+    <h1 class="mb0">Notificaciones</h1>
+    {% if notif_no_leidas %}
+    <form method="post">{{ csrf() }}<button class="btn btn-borde btn-chico" type="submit">Marcar todas como leídas</button></form>
+    {% endif %}
+  </div>
+  <p class="texto-gris">Aquí te avisamos cuando llega un producto que esperabas o cuando cambia el estado de tus pedidos. (El sitio funciona sin internet, así que no enviamos correos.)</p>
+  <div class="tarjeta sin-relleno">
+    {% for n in notificaciones %}
+    <div class="notificacion {{ '' if n.leida else 'no-leida' }}">
+      <div>
+        <strong>{{ n.mensaje }}</strong>
+        <div class="chico texto-gris">{{ n.creado_en|fecha_hora }}</div>
+      </div>
+      <div class="acciones-tabla">
+        {% if n.enlace %}
+        <form method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ n.id }}"><input type="hidden" name="abrir" value="1"><button class="btn btn-chico" type="submit">Ver</button></form>
+        {% endif %}
+        {% if not n.leida %}
+        <form method="post">{{ csrf() }}<input type="hidden" name="id" value="{{ n.id }}"><button class="btn-texto chico" type="submit">Marcar leída</button></form>
+        {% endif %}
+      </div>
+    </div>
+    {% else %}
+    <p class="notificacion">No tienes notificaciones.</p>
+    {% endfor %}
+  </div>
+
+  <section class="seccion">
+    <h2>Productos que esperas</h2>
+    {% if avisos %}
+    <div class="tabla-envoltura">
+      <table class="tabla">
+        <thead><tr><th>Producto</th><th>Desde</th><th>Existencias</th><th></th></tr></thead>
+        <tbody>
+          {% for a in avisos %}
+          <tr>
+            <td><a href="{{ url_for('tienda.producto', slug=a.slug) }}">{{ a.nombre }}</a></td>
+            <td>{{ a.creado_en|fecha_hora }}</td>
+            <td>{{ a.existencias }}</td>
+            <td><form method="post" action="{{ url_for('tienda.avisame_cancelar', slug=a.slug) }}">{{ csrf() }}<button class="btn-texto" type="submit">Cancelar aviso</button></form></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="texto-gris">No estás esperando ningún producto. En los productos agotados encontrarás el botón “Avísame cuando llegue”.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

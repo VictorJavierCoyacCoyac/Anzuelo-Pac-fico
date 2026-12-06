@@ -1,0 +1,36 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import estado as est %}
+{% block titulo %}Pedidos{% endblock %}
+{% block admin %}
+<h1>Pedidos</h1>
+<form class="filtros-linea" method="get">
+  <div class="campo"><label for="estado">Estado</label>
+    <select id="estado" name="estado"><option value="">Todos</option>
+      {% for e in estados %}<option value="{{ e }}" {% if e == estado %}selected{% endif %}>{{ e }}</option>{% endfor %}</select></div>
+  <div class="campo"><label for="desde">Desde</label><input id="desde" name="desde" type="date" value="{{ desde }}"></div>
+  <div class="campo"><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" value="{{ hasta }}"></div>
+  <button class="btn" type="submit">Filtrar</button>
+  {% if estado or desde or hasta %}<a href="{{ url_for('admin.pedidos') }}">Limpiar</a>{% endif %}
+</form>
+<div class="tabla-envoltura">
+  <table class="tabla">
+    <thead><tr><th>Folio</th><th>Fecha</th><th>Cliente</th><th>Entrega</th><th>Pago</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for p in pedidos %}
+      <tr>
+        <td class="folio">{{ p.folio }}</td>
+        <td>{{ p.creado_en|fecha_hora }}</td>
+        <td>{{ p.cliente }}<div class="chico texto-gris">{{ p.email }}</div></td>
+        <td>{{ 'Tienda' if p.tipo_entrega == 'tienda' else 'Domicilio' }}</td>
+        <td>{{ METODOS_PAGO.get(p.metodo, '—') }}</td>
+        <td class="num">{{ p.total|dinero }}</td>
+        <td>{{ est(p.estado) }}</td>
+        <td><a class="btn btn-chico btn-borde" href="{{ url_for('admin.pedido', folio=p.folio) }}">Gestionar</a></td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8">No hay pedidos con esos filtros.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

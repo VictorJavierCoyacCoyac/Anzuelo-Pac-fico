@@ -1,0 +1,71 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ k.nombre }}{% endblock %}
+{% block admin %}
+<nav class="migas"><a href="{{ url_for('admin.kits') }}">Kits</a> › {{ k.pez }}</nav>
+<h1>{{ k.nombre }}</h1>
+
+<form class="tarjeta" method="post">
+  {{ csrf() }}<input type="hidden" name="accion" value="datos">
+  <div class="campos-3">
+    <div class="campo"><label for="nombre">Nombre</label><input id="nombre" name="nombre" type="text" value="{{ k.nombre }}" required></div>
+    <div class="campo"><label for="descuento_pct">Descuento (%)</label><input id="descuento_pct" name="descuento_pct" type="number" min="0" max="50" step="0.5" value="{{ '%g'|format(k.descuento_pct) }}"></div>
+    <div class="campo"><label class="check"><input type="checkbox" name="activo" value="1" {% if k.activo %}checked{% endif %}> Kit activo</label></div>
+  </div>
+  <button class="btn" type="submit">Guardar datos</button>
+  <a class="chico" href="{{ url_for('tienda.equipo', slug=k.pez_slug) }}">Ver como cliente →</a>
+</form>
+
+<section class="seccion">
+  <h2>Piezas</h2>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Rol</th><th>Producto</th><th class="num">Cant.</th><th class="num">Existencias</th><th></th></tr></thead>
+      <tbody>
+        {% for c in principales %}
+        <tr>
+          <td><strong>{{ dict(roles)[c.rol] }}</strong></td>
+          <td>{{ c.nombre }} <span class="chico texto-gris">{{ c.sku }}</span></td>
+          <td class="num">{{ c.cantidad }}</td>
+          <td class="num">{{ c.existencias }}{% if c.existencias == 0 %} <span class="insignia agotado">agotado</span>{% endif %}</td>
+          <td><form method="post" data-confirmar="¿Quitar esta pieza y sus alternativas?">{{ csrf() }}<input type="hidden" name="accion" value="quitar"><input type="hidden" name="componente_id" value="{{ c.id }}"><button class="btn-texto chico" type="submit">Quitar</button></form></td>
+        </tr>
+        {% for a in alternativas.get(c.id, []) %}
+        <tr class="en-kit">
+          <td class="chico texto-gris">↳ alternativa</td>
+          <td>{{ a.nombre }} <span class="chico texto-gris">{{ a.sku }}</span></td>
+          <td class="num">{{ a.cantidad }}</td>
+          <td class="num">{{ a.existencias }}</td>
+          <td><form method="post">{{ csrf() }}<input type="hidden" name="accion" value="quitar"><input type="hidden" name="componente_id" value="{{ a.id }}"><button class="btn-texto chico" type="submit">Quitar</button></form></td>
+        </tr>
+        {% endfor %}
+        {% else %}<tr><td colspan="5">Este kit no tiene piezas.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="seccion tarjeta">
+  <h2>Agregar pieza</h2>
+  <form method="post">
+    {{ csrf() }}<input type="hidden" name="accion" value="agregar">
+    <div class="campos-3">
+      <div class="campo"><label for="producto_id">Producto</label>
+        <select id="producto_id" name="producto_id" required>
+          {% for p in productos %}<option value="{{ p.id }}">{{ p.categoria }} · {{ p.nombre }}</option>{% endfor %}
+        </select></div>
+      <div class="campo"><label for="rol">Rol</label>
+        <select id="rol" name="rol">{% for val, txt in roles %}<option value="{{ val }}">{{ txt }}</option>{% endfor %}</select></div>
+      <div class="campo"><label for="alternativa_de">¿Es alternativa de…?</label>
+        <select id="alternativa_de" name="alternativa_de"><option value="">No, es pieza principal</option>
+          {% for c in principales %}<option value="{{ c.id }}">{{ dict(roles)[c.rol] }}: {{ c.nombre }}</option>{% endfor %}</select>
+        <p class="ayuda">La alternativa se ofrece cuando la principal está agotada.</p></div>
+    </div>
+    <div class="campos-3">
+      <div class="campo"><label for="cantidad">Cantidad</label><input id="cantidad" name="cantidad" type="number" min="1" value="1"></div>
+      <div class="campo"><label for="orden">Orden</label><input id="orden" name="orden" type="number" value="{{ principales|length }}"></div>
+    </div>
+    <button class="btn btn-coral" type="submit">Agregar pieza</button>
+  </form>
+</section>
+{% endblock %}

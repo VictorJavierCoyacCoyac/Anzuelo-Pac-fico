@@ -1,0 +1,42 @@
+{% extends "admin/_base.html" %}
+{% block titulo %}Lista de espera{% endblock %}
+{% block admin %}
+<h1>Lista de espera (“Avísame cuando llegue”)</h1>
+<p class="texto-gris">Al registrar una entrada de mercancía que deja existencias, cada cliente en espera recibe una notificación en su campana.</p>
+<div class="tabla-envoltura">
+  <table class="tabla">
+    <thead><tr><th>Producto</th><th class="num">Existencias</th><th class="num">En espera</th><th class="num">Ya notificados</th><th>Esperando desde</th><th></th></tr></thead>
+    <tbody>
+      {% for r in resumen %}
+      <tr>
+        <td><strong>{{ r.nombre }}</strong></td>
+        <td class="num">{{ r.existencias }}</td>
+        <td class="num">{% if r.en_espera %}<span class="insignia temporada">{{ r.en_espera }}</span>{% else %}0{% endif %}</td>
+        <td class="num">{{ r.notificados }}</td>
+        <td>{{ r.desde|fecha_hora if r.desde else '—' }}</td>
+        <td><a class="btn btn-chico" href="{{ url_for('admin.movimiento', pid=r.id, tipo='entrada') }}">Entrada de mercancía</a></td>
+      </tr>
+      {% else %}<tr><td colspan="6">Nadie se ha apuntado todavía.</td></tr>{% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<section class="seccion">
+  <h2>Detalle por cliente</h2>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Cliente</th><th>Producto</th><th>Registrado</th><th>Estado</th></tr></thead>
+      <tbody>
+        {% for a in detalle %}
+        <tr>
+          <td>{{ a.cliente }}<div class="chico texto-gris">{{ a.email }}</div></td>
+          <td>{{ a.producto }}</td>
+          <td>{{ a.creado_en|fecha_hora }}</td>
+          <td>{% if a.cancelado %}<span class="insignia">Cancelado</span>{% elif a.notificado_en %}<span class="insignia disponible">Notificado {{ a.notificado_en|fecha_hora }}</span>{% else %}<span class="insignia pocas">En espera</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

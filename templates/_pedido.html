@@ -1,0 +1,108 @@
+{# Bloques reutilizables del pedido: instrucciones de pago, detalle y línea de tiempo.
+   Espera: p, detalle, pago, historial, direccion, cupon, barras, ancho_barras, alcanzados, estados, clabe, banco, tienda #}
+{% from "_macros.html" import estado %}
+
+{% macro instrucciones_pago() %}
+{% if pago and p.estado == 'Pendiente de pago' %}
+<section class="tarjeta instrucciones-pago">
+  {% if pago.metodo == 'oxxo' %}
+  <h2>Paga en OXXO</h2>
+  <p>Presenta esta referencia en caja. Monto: <strong>{{ pago.monto|dinero }}</strong>. Vence el <strong>{{ pago.vence_en|fecha_hora }}</strong>.</p>
+  <p class="referencia">{{ pago.referencia[:4] }} {{ pago.referencia[4:8] }} {{ pago.referencia[8:12] }} {{ pago.referencia[12:] }}</p>
+  {% if barras %}
+  <div class="codigo-barras">
+    <svg viewBox="0 0 {{ ancho_barras }} 80" width="{{ ancho_barras * 2 }}" height="160" role="img" aria-label="Código de barras de la referencia {{ pago.referencia }}">
+      <rect width="{{ ancho_barras }}" height="80" fill="#fff"/>
+      {% for x, w in barras %}<rect x="{{ x }}" y="6" width="{{ w }}" height="68" fill="#111"/>{% endfor %}
+    </svg>
+  </div>
+  {% endif %}
+  <p class="chico texto-gris mt-chico">Referencia simulada: no se puede pagar en una tienda real.</p>
+  {% elif pago.metodo == 'spei' %}
+  <h2>Paga por transferencia SPEI</h2>
+  <table class="ficha">
+    <tr><th scope="row">Banco</th><td>{{ banco }}</td></tr>
+    <tr><th scope="row">CLABE</th><td class="referencia">{{ clabe }}</td></tr>
+    <tr><th scope="row">Beneficiario</th><td>Anzuelo Pacífico (ficticio)</td></tr>
+    <tr><th scope="row">Concepto</th><td class="referencia">{{ pago.referencia }}</td></tr>
+    <tr><th scope="row">Monto exacto</th><td><strong>{{ pago.monto|dinero }}</strong></td></tr>
+  </table>
+  <p class="chico texto-gris">CLABE ficticia con fines didácticos. Tu pedido se confirma cuando la tienda registra el pago.</p>
+  {% elif pago.metodo == 'tienda' %}
+  <h2>Paga al recoger</h2>
+  <p class="mb0">Te esperamos en {{ tienda }}. Lleva tu folio <span class="folio">{{ p.folio }}</span>.</p>
+  {% endif %}
+</section>
+{% endif %}
+{% endmacro %}
+
+{% macro detalle_pedido() %}
+<section class="tarjeta">
+  <h2>Detalle</h2>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Producto</th><th class="num">Cant.</th><th class="num">Precio</th><th class="num">Importe</th></tr></thead>
+      <tbody>
+        {% for d in detalle %}
+        <tr class="{{ 'en-kit' if d.kit_pez_id else '' }}">
+          <td><a href="{{ url_for('tienda.producto', slug=d.slug) }}">{{ d.nombre }}</a>
+            <div class="chico texto-gris">{{ d.sku }}{% if d.kit_nombre %} · {{ d.kit_nombre }}{% endif %}</div></td>
+          <td class="num">{{ d.cantidad }}</td>
+          <td class="num">{{ d.precio_unitario|dinero }}</td>
+          <td class="num">{% if d.descuento %}<span class="tachado">{{ d.subtotal|dinero }}</span><br>{% endif %}{{ (d.subtotal - d.descuento)|dinero }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <dl class="totales-pedido">
+    <dt>Subtotal</dt><dd>{{ p.subtotal|dinero }}</dd>
+    {% if p.descuento_kit %}<dt>Descuento por equipo</dt><dd class="descuento">−{{ p.descuento_kit|dinero }}</dd>{% endif %}
+    {% if p.descuento_cupon %}<dt>Cupón {{ cupon.codigo if cupon else '' }}</dt><dd class="descuento">−{{ p.descuento_cupon|dinero }}</dd>{% endif %}
+    <dt>IVA 16 %</dt><dd>{{ p.iva|dinero }}</dd>
+    <dt>Envío</dt><dd>{{ p.envio|dinero if p.envio else 'Gratis' }}</dd>
+    <dt class="total">Total</dt><dd class="total">{{ p.total|dinero }}</dd>
+  </dl>
+  <h3>Entrega</h3>
+  {% if p.tipo_entrega == 'tienda' %}
+  <p>Recoger en tienda: {{ tienda }}</p>
+  {% elif direccion %}
+  <p>{{ direccion.calle }}, col. {{ direccion.colonia }}, {{ direccion.ciudad }}, {{ direccion.estado }}, C.P. {{ direccion.cp }}{% if direccion.referencias %}<br><span class="chico texto-gris">{{ direccion.referencias }}</span>{% endif %}</p>
+  {% endif %}
+  {% if p.guia_envio %}<p>Número de guía: <strong>{{ p.guia_envio }}</strong></p>{% endif %}
+  <h3>Pago</h3>
+  {% if pago %}
+  <p class="mb0">{{ METODOS_PAGO[pago.metodo] }}{% if pago.metodo == 'tarjeta' %} — {{ pago.marca_tarjeta }} terminación {{ pago.ultimos4 }}{% endif %}
+    · estado: <strong>{{ pago.estado }}</strong></p>
+  {% if pago.token %}<p class="chico texto-gris">Token: <code>{{ pago.token }}</code></p>{% endif %}
+  {% endif %}
+</section>
+{% endmacro %}
+
+{% macro linea_tiempo() %}
+<section class="tarjeta">
+  <h2>Seguimiento</h2>
+  {% set por_estado = {} %}
+  {% for h in historial %}{% set _ = por_estado.update({h.estado_nuevo: h}) %}{% endfor %}
+  <ol class="linea-tiempo">
+    {% if p.estado == 'Cancelado' %}
+      {% for h in historial %}
+      <li class="{{ 'cancelado' if h.estado_nuevo == 'Cancelado' else 'hecho' }}"><span class="punto"></span>
+        <strong>{{ h.estado_nuevo }}</strong><div class="cuando">{{ h.creado_en|fecha_hora }}</div>
+        {% if h.nota %}<div class="chico">{{ h.nota }}</div>{% endif %}</li>
+      {% endfor %}
+    {% else %}
+      {% for e in estados %}
+      {% if not (p.tipo_entrega == 'tienda' and e == 'Enviado') %}
+      {% set h = por_estado.get(e) %}
+      <li class="{{ 'hecho' if h else 'pendiente' }}"><span class="punto"></span>
+        <strong>{{ e }}</strong>
+        {% if h %}<div class="cuando">{{ h.creado_en|fecha_hora }}{% if h.usuario_rol == 'admin' %} · por la tienda{% endif %}</div>
+        {% if h.nota %}<div class="chico">{{ h.nota }}</div>{% endif %}{% endif %}
+      </li>
+      {% endif %}
+      {% endfor %}
+    {% endif %}
+  </ol>
+</section>
+{% endmacro %}

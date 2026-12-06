@@ -1,0 +1,102 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Panel{% endblock %}
+{% block admin %}
+<h1>Dashboard</h1>
+
+<div class="kpis">
+  <div class="kpi"><div class="etiqueta">Ventas de hoy</div><div class="valor">{{ ventas_dia.total|dinero }}</div><div class="chico texto-gris">{{ ventas_dia.n }} pedido(s)</div></div>
+  <div class="kpi"><div class="etiqueta">Ventas de {{ mes_nombre }}</div><div class="valor">{{ ventas_mes.total|dinero }}</div><div class="chico texto-gris">{{ ventas_mes.n }} pedido(s)</div></div>
+  <div class="kpi {{ 'alerta' if bajo_minimo else '' }}"><div class="etiqueta">Productos bajo el mínimo</div><div class="valor">{{ bajo_minimo|length }}</div><div class="chico texto-gris">{{ bajo_minimo|selectattr('existencias', 'equalto', 0)|list|length }} agotado(s)</div></div>
+  <div class="kpi"><div class="etiqueta">Clientes en lista de espera</div><div class="valor">{{ espera|sum(attribute='en_espera') }}</div><div class="chico texto-gris">{{ espera|length }} producto(s)</div></div>
+</div>
+<p class="chico texto-gris">Las ventas incluyen todos los pedidos no cancelados (pagados y pendientes de pago).</p>
+
+{% if bajo_minimo %}
+<section class="alerta-caja mt" role="alert">
+  <h2>⚠ Alerta de existencias bajas</h2>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Producto</th><th class="num">Existencias</th><th class="num">Mínimo</th><th></th></tr></thead>
+      <tbody>
+        {% for p in bajo_minimo %}
+        <tr>
+          <td><span class="semaforo {{ 'rojo' if p.existencias == 0 else 'amarillo' }}"></span>{{ p.nombre }} <span class="chico texto-gris">{{ p.sku }}</span></td>
+          <td class="num"><strong>{{ p.existencias }}</strong></td>
+          <td class="num">{{ p.stock_minimo }}</td>
+          <td><a class="btn btn-chico" href="{{ url_for('admin.movimiento', pid=p.id, tipo='entrada') }}">Entrada de mercancía</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
+
+<div class="paneles">
+  <section class="tarjeta">
+    <h2>Pedidos por estado</h2>
+    {% set alto_barra = 26 %}
+    <svg class="grafica" viewBox="0 0 400 {{ por_estado|length * (alto_barra + 10) }}" role="img" aria-label="Gráfica de pedidos por estado">
+      {% for e, n in por_estado %}
+      {% set y = loop.index0 * (alto_barra + 10) %}
+      <text x="0" y="{{ y + 18 }}" font-size="13" fill="#1B2631">{{ e }}</text>
+      <rect x="140" y="{{ y + 2 }}" width="220" height="{{ alto_barra - 4 }}" rx="6" fill="#f0e8d8"/>
+      <rect x="140" y="{{ y + 2 }}" width="{{ (220 * n / max_estado)|round(1) }}" height="{{ alto_barra - 4 }}" rx="6" fill="{{ '#E8684A' if e == 'Cancelado' else '#20A4B4' }}"/>
+      <text x="370" y="{{ y + 18 }}" font-size="13" font-weight="700" fill="#0B4F6C">{{ n }}</text>
+      {% endfor %}
+    </svg>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Los 5 más vendidos</h2>
+    {% if top %}
+    {% set alto_barra = 34 %}
+    <svg class="grafica" viewBox="0 0 400 {{ top|length * (alto_barra + 12) }}" role="img" aria-label="Gráfica de los productos más vendidos">
+      {% for t in top %}
+      {% set y = loop.index0 * (alto_barra + 12) %}
+      <text x="0" y="{{ y + 12 }}" font-size="12" fill="#1B2631">{{ t.nombre[:52] }}{{ '…' if t.nombre|length > 52 else '' }}</text>
+      <rect x="0" y="{{ y + 18 }}" width="{{ (330 * t.piezas / max_top)|round(1) }}" height="14" rx="5" fill="#0B4F6C"/>
+      <text x="{{ (330 * t.piezas / max_top + 8)|round(1) }}" y="{{ y + 30 }}" font-size="12" font-weight="700" fill="#0B4F6C">{{ t.piezas }} pzas</text>
+      {% endfor %}
+    </svg>
+    {% else %}<p class="texto-gris">Aún no hay ventas.</p>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h2>Kits vendidos por especie</h2>
+    {% if kits %}
+    <table class="tabla">
+      <thead><tr><th>Especie</th><th class="num">Pedidos con kit</th><th class="num">Descuento otorgado</th></tr></thead>
+      <tbody>{% for k in kits %}<tr><td>{{ k.pez }}</td><td class="num">{{ k.kits }}</td><td class="num">{{ k.ahorro|dinero }}</td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="texto-gris">Todavía no se venden kits.</p>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h2>Cupones</h2>
+    <table class="tabla">
+      <thead><tr><th>Código</th><th class="num">Usos</th><th class="num">Descuento total</th></tr></thead>
+      <tbody>{% for c in cupones %}<tr><td><strong>{{ c.codigo }}</strong>{% if not c.activo %} <span class="insignia agotado">inactivo</span>{% endif %}</td><td class="num">{{ c.usos }}</td><td class="num">{{ c.descuento|dinero }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+
+  <section class="tarjeta">
+    <h2>Lista de espera</h2>
+    {% if espera %}
+    <table class="tabla">
+      <thead><tr><th>Producto agotado</th><th class="num">Avisos</th><th></th></tr></thead>
+      <tbody>{% for a in espera %}<tr><td>{{ a.nombre }}</td><td class="num"><strong>{{ a.en_espera }}</strong></td>
+        <td><a class="btn btn-chico btn-borde" href="{{ url_for('admin.movimiento', pid=a.id, tipo='entrada') }}">Reabastecer</a></td></tr>{% endfor %}</tbody>
+    </table>
+    {% else %}<p class="texto-gris">Nadie está esperando productos.</p>{% endif %}
+  </section>
+
+  <section class="tarjeta">
+    <h2>Pedidos recientes</h2>
+    <table class="tabla">
+      <tbody>{% for p in recientes %}<tr><td><a class="folio" href="{{ url_for('admin.pedido', folio=p.folio) }}">{{ p.folio }}</a><div class="chico texto-gris">{{ p.cliente }}</div></td><td>{{ estado(p.estado) }}</td><td class="num">{{ p.total|dinero }}</td></tr>{% endfor %}</tbody>
+    </table>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "admin/_base.html" %}
+{% block titulo %}Kits por especie{% endblock %}
+{% block admin %}
+<h1>Kits “Arma tu equipo”</h1>
+<p class="texto-gris">Un kit por especie. Si una pieza principal se agota, la tienda ofrece automáticamente su alternativa.</p>
+<div class="tabla-envoltura">
+  <table class="tabla">
+    <thead><tr><th>Especie</th><th>Piezas que verá el cliente hoy</th><th class="num">Descuento</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for k in kits %}
+      {% set res = resueltos[k.id] %}
+      <tr>
+        <td><strong>{{ k.pez }}</strong><div class="chico texto-gris">{{ k.nombre }}</div></td>
+        <td>
+          {% if res %}
+          <ul class="lista-compacta">
+            {% for pz in res.piezas %}
+            <li>{{ pz.rol_nombre }}: {{ pz.producto.nombre }}
+              {% if pz.sustituye_a %}<span class="insignia pocas">alternativa de {{ pz.sustituye_a.nombre }}</span>{% endif %}
+              {% if not pz.disponible %}<span class="insignia agotado">sin existencias</span>{% endif %}</li>
+            {% endfor %}
+          </ul>
+          {% else %}<span class="texto-gris">Kit inactivo</span>{% endif %}
+        </td>
+        <td class="num">{{ '%g'|format(k.descuento_pct) }} %</td>
+        <td>{{ 'Activo' if k.activo else 'Inactivo' }}</td>
+        <td><a class="btn btn-chico btn-borde" href="{{ url_for('admin.kit', kid=k.id) }}">Editar</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_producto, paginacion %}
+{% block titulo %}{{ cat_actual.nombre if cat_actual else 'Catálogo' }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta"><a href="{{ url_for('tienda.inicio') }}">Inicio</a> › <a href="{{ url_for('tienda.catalogo') }}">Catálogo</a>{% if cat_actual %} › {{ cat_actual.nombre }}{% endif %}</nav>
+  <h1>{% if filtros.q %}Resultados para “{{ filtros.q }}”{% elif cat_actual %}{{ cat_actual.nombre }}{% else %}Catálogo{% endif %}</h1>
+
+  <div class="catalogo-layout">
+    <aside class="filtros tarjeta colapsado" id="panel-filtros">
+      <div class="fila-entre">
+        <h2 class="mb0">Filtros</h2>
+        <button type="button" class="btn btn-borde btn-chico filtro-toggle" data-alternar="panel-filtros" aria-expanded="false">Mostrar filtros</button>
+      </div>
+      <form method="get" action="{{ url_for('tienda.catalogo') }}" class="mt">
+        {% if filtros.q %}<input type="hidden" name="q" value="{{ filtros.q }}">{% endif %}
+        <div class="campo">
+          <label for="f-cat">Categoría</label>
+          <select id="f-cat" name="cat">
+            <option value="">Todas</option>
+            {% for c in categorias %}<option value="{{ c.slug }}" {% if filtros.cat == c.slug %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="campo">
+          <span class="etiqueta-campo"><label for="f-min">Precio (MXN)</label></span>
+          <div class="campos-2">
+            <input id="f-min" type="number" name="min" min="0" step="1" placeholder="Mín." value="{{ filtros.min }}" aria-label="Precio mínimo">
+            <input id="f-max" type="number" name="max" min="0" step="1" placeholder="Máx." value="{{ filtros.max }}" aria-label="Precio máximo">
+          </div>
+        </div>
+        <div class="campo">
+          <label for="f-pez">Especie objetivo</label>
+          <select id="f-pez" name="pez">
+            <option value="">Cualquiera</option>
+            {% for pz in peces %}<option value="{{ pz.slug }}" {% if filtros.pez == pz.slug %}selected{% endif %}>{{ pz.nombre }}</option>{% endfor %}
+          </select>
+          <p class="ayuda">Anzuelos que atraen a esa especie y piezas de su equipo.</p>
+        </div>
+        <div class="campo">
+          <label for="f-disp">Disponibilidad</label>
+          <select id="f-disp" name="disp">
+            <option value="">Todos</option>
+            <option value="disponible" {% if filtros.disp == 'disponible' %}selected{% endif %}>Solo disponibles</option>
+            <option value="agotado" {% if filtros.disp == 'agotado' %}selected{% endif %}>Agotados</option>
+          </select>
+        </div>
+        <input type="hidden" name="orden" value="{{ orden }}">
+        <button class="btn btn-bloque" type="submit">Aplicar filtros</button>
+        {% if filtros %}<p class="centro mt-chico"><a href="{{ url_for('tienda.catalogo') }}">Limpiar filtros</a></p>{% endif %}
+      </form>
+    </aside>
+
+    <section>
+      <div class="barra-resultados">
+        <p class="mb0"><strong>{{ total }}</strong> producto{{ '' if total == 1 else 's' }}{% if paginas > 1 %} · página {{ pagina }} de {{ paginas }}{% endif %}</p>
+        <form method="get" action="{{ url_for('tienda.catalogo') }}" class="fila">
+          {% for k, v in filtros.items() if k != 'orden' %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+          <label for="orden" class="chico">Ordenar por</label>
+          <select id="orden" name="orden" data-autoenviar>
+            {% for clave, texto in ordenes.items() %}<option value="{{ clave }}" {% if clave == orden %}selected{% endif %}>{{ texto }}</option>{% endfor %}
+          </select>
+          <noscript><button class="btn btn-chico" type="submit">Ordenar</button></noscript>
+        </form>
+      </div>
+
+      {% set etiquetas = {'cat': 'Categoría', 'min': 'Desde $', 'max': 'Hasta $', 'pez': 'Pez', 'disp': 'Disponibilidad', 'q': 'Búsqueda'} %}
+      {% set chips = [] %}
+      {% for k, v in filtros.items() if k in etiquetas %}{% set _ = chips.append((k, v)) %}{% endfor %}
+      {% if chips %}
+      <div class="chips mb">
+        {% for k, v in chips %}
+        {% set resto = {} %}{% for k2, v2 in filtros.items() if k2 != k %}{% set _ = resto.update({k2: v2}) %}{% endfor %}
+        <a class="chip" href="{{ url_for('tienda.catalogo', **resto) }}" aria-label="Quitar filtro {{ etiquetas[k] }}">{{ etiquetas[k] }}: {{ v }} ✕</a>
+        {% endfor %}
+      </div>
+      {% endif %}
+
+      {% if productos %}
+      <div class="rejilla mt">
+        {% for p in productos %}{{ tarjeta_producto(p) }}{% endfor %}
+      </div>
+      {{ paginacion(pagina, paginas, 'tienda.catalogo', filtros) }}
+      {% else %}
+      <div class="vacio-estado tarjeta mt">
+        <img src="{{ url_for('static', filename='img/peces/botete/nado-1.svg') }}" alt="" width="160" height="87">
+        <h2>No encontramos productos con esos filtros</h2>
+        <p>Prueba con otra búsqueda o <a href="{{ url_for('tienda.catalogo') }}">mira todo el catálogo</a>.</p>
+      </div>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

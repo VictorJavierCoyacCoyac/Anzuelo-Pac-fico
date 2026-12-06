@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Pago{% endblock %}
+{% block aviso_superior %}<div class="aviso-prueba" role="note">⚠ Modo de prueba — no se realizan cobros reales</div>{% endblock %}
+{% block contenido %}
+{% set entrega = form.get('entrega', 'domicilio') %}
+{% set metodo = form.get('metodo', 'tarjeta') %}
+<div class="contenedor">
+  <h1 class="mt">Finalizar compra</h1>
+  <ol class="pasos" aria-label="Pasos">
+    <li class="activo">Entrega</li><li class="activo">Método de pago</li><li class="activo">Confirmar</li>
+  </ol>
+
+  {% if errores %}
+  <ul class="errores" role="alert">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <form id="form-checkout" method="post" action="{{ url_for('carrito.checkout') }}" autocomplete="off" novalidate>
+    {{ csrf() }}
+    <div class="carrito-layout">
+      <div>
+        <!-- Paso 1 -->
+        <section class="tarjeta paso-checkout">
+          <h2><span class="numero">1</span> ¿Cómo quieres recibirlo?</h2>
+          <div class="opciones campos-2">
+            <label class="opcion"><input type="radio" name="entrega" value="domicilio" {% if entrega != 'tienda' %}checked{% endif %}>
+              <span><strong>Envío a domicilio</strong><br><span class="chico texto-gris">Culiacán en 24 h. Gratis en Culiacán desde $799 (antes de IVA); si no, $99.</span></span></label>
+            <label class="opcion"><input type="radio" name="entrega" value="tienda" {% if entrega == 'tienda' %}checked{% endif %}>
+              <span><strong>Recoger en tienda</strong><br><span class="chico texto-gris">Sin costo. Listo en 2 h en horario de tienda.</span></span></label>
+          </div>
+
+          <div id="bloque-domicilio" class="mt {{ 'oculto' if entrega == 'tienda' else '' }}">
+            {% set dir_sel = form.get('direccion_id', direcciones[0].id|string if direcciones else 'nueva') %}
+            {% if direcciones %}
+            <h3>Dirección de entrega</h3>
+            <div class="opciones">
+              {% for d in direcciones %}
+              <label class="opcion"><input type="radio" name="direccion_id" value="{{ d.id }}" {% if dir_sel == d.id|string %}checked{% endif %}>
+                <span>{{ d.calle }}, col. {{ d.colonia }}, {{ d.ciudad }}, {{ d.estado }}, C.P. {{ d.cp }}{% if d.referencias %}<br><span class="chico texto-gris">{{ d.referencias }}</span>{% endif %}</span></label>
+              {% endfor %}
+              <label class="opcion"><input type="radio" name="direccion_id" value="nueva" {% if dir_sel == 'nueva' %}checked{% endif %}><span>Usar una dirección nueva</span></label>
+            </div>
+            {% else %}
+            <input type="hidden" name="direccion_id" value="nueva">
+            {% endif %}
+            <div id="direccion-nueva" class="mt {{ '' if dir_sel == 'nueva' else 'oculto' }}">
+              <div class="campo"><label for="d-calle">Calle y número</label><input id="d-calle" name="calle" type="text" value="{{ form.get('calle', '') }}" data-requerido autocomplete="street-address"></div>
+              <div class="campos-2">
+                <div class="campo"><label for="d-colonia">Colonia</label><input id="d-colonia" name="colonia" type="text" value="{{ form.get('colonia', '') }}" data-requerido></div>
+                <div class="campo"><label for="d-ciudad">Ciudad</label><input id="d-ciudad" name="ciudad" type="text" value="{{ form.get('ciudad', 'Culiacán') }}" data-requerido list="ciudades"></div>
+              </div>
+              <datalist id="ciudades"><option value="Culiacán"><option value="Navolato"><option value="Altata"><option value="Mazatlán"></datalist>
+              <div class="campos-2">
+                <div class="campo"><label for="d-estado">Estado</label><input id="d-estado" name="estado" type="text" value="{{ form.get('estado', 'Sinaloa') }}" data-requerido></div>
+                <div class="campo"><label for="d-cp">Código postal</label><input id="d-cp" name="cp" type="text" inputmode="numeric" maxlength="5" pattern="\d{5}" value="{{ form.get('cp', '') }}" data-requerido></div>
+              </div>
+              <div class="campo"><label for="d-ref">Referencias (opcional)</label><input id="d-ref" name="referencias" type="text" value="{{ form.get('referencias', '') }}"></div>
+            </div>
+          </div>
+          <div id="bloque-tienda" class="mt {{ '' if entrega == 'tienda' else 'oculto' }}">
+            <p class="mb0"><strong>Tienda Anzuelo Pacífico</strong><br>{{ tienda }}<br><span class="chico texto-gris">Lunes a sábado de 8:00 a 19:00.</span></p>
+          </div>
+        </section>
+
+        <!-- Paso 2 -->
+        <section class="tarjeta paso-checkout">
+          <h2><span class="numero">2</span> Método de pago</h2>
+          <div class="opciones">
+            <label class="opcion"><input type="radio" name="metodo" value="tarjeta" {% if metodo == 'tarjeta' %}checked{% endif %}><span><strong>Tarjeta (prueba)</strong><br><span class="chico texto-gris">Crédito o débito. Solo se acepta la tarjeta de prueba.</span></span></label>
+            <label class="opcion"><input type="radio" name="metodo" value="oxxo" {% if metodo == 'oxxo' %}checked{% endif %}><span><strong>OXXO (referencia)</strong><br><span class="chico texto-gris">Te damos una referencia para pagar en efectivo. Vence en 48 h.</span></span></label>
+            <label class="opcion"><input type="radio" name="metodo" value="spei" {% if metodo == 'spei' %}checked{% endif %}><span><strong>Transferencia SPEI</strong><br><span class="chico texto-gris">Te damos una CLABE y un concepto de pago.</span></span></label>
+            <label class="opcion"><input type="radio" name="metodo" value="tienda" {% if metodo == 'tienda' %}checked{% endif %}><span><strong>Pago al recoger</strong><br><span class="chico texto-gris">Solo si eliges recoger en tienda.</span></span></label>
+          </div>
+
+          <div data-metodo="tarjeta" class="mt {{ '' if metodo == 'tarjeta' else 'oculto' }}">
+            <div class="tarjeta-prueba">
+              Tarjeta de prueba aprobada: <strong>4242 4242 4242 4242</strong><br>
+              Tarjeta de prueba rechazada: <strong>4000 0000 0000 0002</strong><br>
+              <span class="chico">Cualquier fecha futura y cualquier CVV de 3 dígitos.</span>
+              <div class="fila mt-chico">
+                <button type="button" class="btn btn-claro btn-chico" data-llenar-tarjeta="4242 4242 4242 4242">Usar tarjeta aprobada</button>
+                <button type="button" class="btn btn-claro btn-chico" data-llenar-tarjeta="4000 0000 0000 0002">Usar tarjeta rechazada</button>
+              </div>
+            </div>
+            <p class="chico texto-gris">🔒 No guardamos el número completo ni el CVV: solo la marca, los últimos 4 dígitos y un token.</p>
+            <div class="campo"><label for="t-numero">Número de tarjeta</label><input id="t-numero" name="numero" type="text" inputmode="numeric" autocomplete="off" maxlength="23" placeholder="4242 4242 4242 4242"></div>
+            <div class="campo"><label for="t-titular">Nombre del titular</label><input id="t-titular" name="titular" type="text" autocomplete="off" value="{{ form.get('titular', '') }}"></div>
+            <div class="campos-2">
+              <div class="campo"><label for="t-vencimiento">Vencimiento (MM/AA)</label><input id="t-vencimiento" name="vencimiento" type="text" inputmode="numeric" maxlength="5" placeholder="12/29" autocomplete="off" value="{{ form.get('vencimiento', '') }}"></div>
+              <div class="campo"><label for="t-cvv">CVV</label><input id="t-cvv" name="cvv" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></div>
+            </div>
+          </div>
+          <div data-metodo="oxxo" class="mt {{ '' if metodo == 'oxxo' else 'oculto' }}"><p class="mb0">Al confirmar verás tu referencia de 14 dígitos y el código de barras. Tu pedido quedará <strong>Pendiente de pago</strong> durante 48 h.</p></div>
+          <div data-metodo="spei" class="mt {{ '' if metodo == 'spei' else 'oculto' }}"><p class="mb0">Al confirmar verás la CLABE y el concepto de pago. Tu pedido quedará <strong>Pendiente de pago</strong> hasta recibir la transferencia.</p></div>
+          <div data-metodo="tienda" class="mt {{ '' if metodo == 'tienda' else 'oculto' }}"><p class="mb0">Pagas en efectivo o con tarjeta al recoger tu pedido.</p></div>
+        </section>
+      </div>
+
+      <!-- Paso 3 -->
+      <aside class="resumen tarjeta" aria-label="Resumen y confirmación">
+        <h2><span class="numero-paso">3</span> Confirmar</h2>
+        <ul class="lista-resumen">
+          {% for l in r.lineas %}
+          <li><span>{{ l.cantidad }} × {{ l.producto.nombre }}{% if l.kit_id %} <span class="insignia">equipo</span>{% endif %}</span><span>{{ (l.subtotal - l.descuento)|dinero }}</span></li>
+          {% endfor %}
+        </ul>
+        <dl>
+          <dt>Subtotal</dt><dd data-total="subtotal">{{ r.subtotal|dinero }}</dd>
+          {% if r.descuento_kit %}<dt>Descuento por equipo</dt><dd class="descuento" data-total="descuento_kit">−{{ r.descuento_kit|dinero }}</dd>{% endif %}
+          {% if r.descuento_cupon %}<dt>Cupón {{ r.cupon.codigo }}</dt><dd class="descuento" data-total="descuento_cupon">−{{ r.descuento_cupon|dinero }}</dd>{% endif %}
+          <dt>IVA 16 %</dt><dd data-total="iva">{{ r.iva|dinero }}</dd>
+          <dt>Envío</dt><dd data-total="envio">{{ r.envio|dinero if r.envio else 'Gratis' }}</dd>
+          <dt class="total">Total</dt><dd class="total" data-total="total">{{ r.total|dinero }}</dd>
+        </dl>
+        <button class="btn btn-coral btn-bloque" type="submit">Confirmar y pagar (simulado)</button>
+        <p class="chico texto-gris mt-chico">Al confirmar se descuenta el inventario y se crea tu pedido. <a href="{{ url_for('carrito.ver') }}">Volver al carrito</a></p>
+      </aside>
+    </div>
+  </form>
+</div>
+{% endblock %}

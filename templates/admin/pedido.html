@@ -1,0 +1,53 @@
+{% extends "admin/_base.html" %}
+{% import "_pedido.html" as ped with context %}
+{% from "_macros.html" import csrf, estado as est %}
+{% block titulo %}Pedido {{ p.folio }}{% endblock %}
+{% block admin %}
+<nav class="migas"><a href="{{ url_for('admin.pedidos') }}">Pedidos</a> › {{ p.folio }}</nav>
+<div class="fila-entre">
+  <h1 class="mb0">Pedido <span class="folio">{{ p.folio }}</span></h1>
+  {{ est(p.estado) }}
+</div>
+<p class="texto-gris">{{ p.creado_en|fecha_hora }} · {{ cliente.nombre }} · {{ cliente.email }}{% if cliente.telefono %} · {{ cliente.telefono }}{% endif %}</p>
+
+<section class="tarjeta">
+  <h2>Cambiar estado</h2>
+  {% if siguientes %}
+  <form method="post" action="{{ url_for('admin.pedido_estado', folio=p.folio) }}" id="form-estado"
+        data-confirmar-cancelar="¿Cancelar el pedido {{ p.folio }}? Se devolverá el inventario y se liberará el cupón.">
+    {{ csrf() }}
+    <div class="campos-3">
+      <div class="campo"><label for="nuevo-estado">Nuevo estado</label>
+        <select id="nuevo-estado" name="estado">{% for s in siguientes %}<option value="{{ s }}">{{ s }}</option>{% endfor %}</select></div>
+      <div class="campo {{ '' if 'Enviado' in siguientes else 'oculto' }}" id="campo-guia"><label for="guia">Número de guía</label><input id="guia" name="guia" type="text" placeholder="Ej. ESTAF-123456"></div>
+      <div class="campo"><label for="nota">Nota (opcional)</label><input id="nota" name="nota" type="text"></div>
+    </div>
+    <button class="btn btn-coral" type="submit">Guardar cambio</button>
+    <p class="chico texto-gris mt-chico">Flujo: Pendiente de pago → Pagado → En preparación → Enviado → Entregado (en recogida en tienda se omite “Enviado”). Cancelar devuelve el inventario.</p>
+  </form>
+  {% else %}
+  <p class="mb0">Este pedido ya está <strong>{{ p.estado|lower }}</strong>; no admite más cambios.</p>
+  {% endif %}
+</section>
+
+<div class="dos-columnas mt">
+  <div>
+    {{ ped.instrucciones_pago() }}
+    {{ ped.detalle_pedido() }}
+  </div>
+  <div>
+    {{ ped.linea_tiempo() }}
+    <section class="tarjeta mt">
+      <h2>Historial de cambios</h2>
+      <div class="tabla-envoltura"><table class="tabla">
+        <thead><tr><th>Fecha</th><th>Cambio</th><th>Usuario</th></tr></thead>
+        <tbody>
+          {% for h in historial %}
+          <tr><td>{{ h.creado_en|fecha_hora }}</td><td>{{ h.estado_anterior or '—' }} → <strong>{{ h.estado_nuevo }}</strong>{% if h.nota %}<div class="chico texto-gris">{{ h.nota }}</div>{% endif %}</td><td>{{ h.usuario_nombre or '' }}</td></tr>
+          {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+  </div>
+</div>
+{% endblock %}

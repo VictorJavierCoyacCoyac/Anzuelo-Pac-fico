@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Cerrar sesión{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <section class="tarjeta formulario-centro centro">
+    {% if usuario %}
+    <h1>¿Cerrar sesión?</h1>
+    <form method="post">{{ csrf() }}<button class="btn" type="submit">Sí, cerrar sesión</button></form>
+    {% else %}
+    <h1>No has iniciado sesión</h1>
+    <a class="btn" href="{{ url_for('cuenta.login') }}">Iniciar sesión</a>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block titulo %}{{ titulo }}{% endblock %}
+{% block contenido %}
+<section class="contenedor pagina-error">
+  <div class="codigo">{{ codigo }}</div>
+  <img src="{{ url_for('static', filename='img/peces/botete/interesado.svg') }}" alt="" width="180" height="98">
+  <h1>{{ titulo }}</h1>
+  <p class="texto-gris">{{ mensaje }}</p>
+  <div class="fila centrar">
+    <a class="btn" href="{{ url_for('tienda.inicio') }}">Ir al inicio</a>
+    <a class="btn btn-borde" href="{{ url_for('tienda.catalogo') }}">Ver catálogo</a>
+  </div>
+</section>
+{% endblock %}

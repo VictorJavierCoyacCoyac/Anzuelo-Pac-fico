@@ -1,0 +1,53 @@
+{% macro csrf() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{% endmacro %}
+
+{% macro estrellas(n) -%}
+<span class="estrellas" aria-label="Atracción {{ n }} de 3" title="Atracción {{ n }} de 3">{% for i in range(3) %}<span class="{{ '' if i < n else 'apagada' }}" aria-hidden="true">★</span>{% endfor %}</span>
+{%- endmacro %}
+
+{% macro insignia_stock(existencias) -%}
+{% set ins = insignia(existencias) %}<span class="insignia {{ ins[1] }}">{{ ins[0] }}</span>
+{%- endmacro %}
+
+{% macro intensidad(n) -%}
+<span class="intensidad {{ 'alta' if n >= 3 else '' }}" aria-label="Intensidad {{ n }} de 3" title="{{ ['Fuera de temporada', 'Baja', 'Media', 'Alta'][n] }}">{% for i in range(3) %}<i class="{{ 'on' if i < n else '' }}"></i>{% endfor %}</span>
+{%- endmacro %}
+
+{% macro tarjeta_producto(p) -%}
+<article class="producto-tarjeta">
+  <div class="insignias">{{ insignia_stock(p.existencias) }}</div>
+  <a class="imagen" href="{{ url_for('tienda.producto', slug=p.slug) }}" tabindex="-1" aria-hidden="true">
+    <img src="{{ url_for('static', filename=p.imagen) }}" alt="" width="400" height="300" class="{{ 'agotado-img' if p.existencias <= 0 else '' }}">
+  </a>
+  <div class="cuerpo">
+    <span class="sku">{{ p.sku }}</span>
+    <h3><a href="{{ url_for('tienda.producto', slug=p.slug) }}">{{ p.nombre }}</a></h3>
+    <span class="precio">{{ p.precio|dinero }}</span>
+  </div>
+</article>
+{%- endmacro %}
+
+{% macro mini_pez(pez, clase='mini-animada', ancho=110) -%}
+<img class="{{ clase }}" src="{{ url_for('static', filename=pez.frames[0]) }}" alt="{{ pez.nombre }}" width="{{ ancho }}" height="{{ (ancho * 120 / 220)|int }}"
+     data-frames="{% for fr in pez.frames %}{{ url_for('static', filename=fr) }}{{ '|' if not loop.last }}{% endfor %}">
+{%- endmacro %}
+
+{% macro estado(e) -%}
+<span class="estado estado-{{ e|lower|replace(' ', '-')|replace('ó', 'o')|replace('á', 'a') }}">{{ e }}</span>
+{%- endmacro %}
+
+{% macro paginacion(pagina, paginas, endpoint, args) -%}
+{% if paginas > 1 %}
+<nav class="paginacion" aria-label="Páginas">
+  {% if pagina > 1 %}<a href="{{ url_for(endpoint, p=pagina-1, **args) }}" aria-label="Anterior">‹</a>{% endif %}
+  {% for i in range(1, paginas + 1) %}
+    {% if i == pagina %}<span class="actual" aria-current="page">{{ i }}</span>
+    {% else %}<a href="{{ url_for(endpoint, p=i, **args) }}">{{ i }}</a>{% endif %}
+  {% endfor %}
+  {% if pagina < paginas %}<a href="{{ url_for(endpoint, p=pagina+1, **args) }}" aria-label="Siguiente">›</a>{% endif %}
+</nav>
+{% endif %}
+{%- endmacro %}
+
+{% macro boton_kit(pez_slug, texto='Arma tu equipo', clase='btn btn-coral btn-chico') -%}
+<a class="{{ clase }}" href="{{ url_for('tienda.equipo', slug=pez_slug) }}" data-kit="{{ pez_slug }}">{{ texto }}</a>
+{%- endmacro %}

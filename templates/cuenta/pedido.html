@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% import "_pedido.html" as ped with context %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Pedido {{ p.folio }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta"><a href="{{ url_for('cuenta.pedidos') }}">Mis pedidos</a> › {{ p.folio }}</nav>
+  <div class="fila-entre">
+    <h1 class="mb0">Pedido <span class="folio">{{ p.folio }}</span></h1>
+    {{ estado(p.estado) }}
+  </div>
+  <p class="texto-gris">Realizado el {{ p.creado_en|fecha_hora }}</p>
+  <div class="dos-columnas">
+    <div>
+      {{ ped.instrucciones_pago() }}
+      {{ ped.detalle_pedido() }}
+    </div>
+    {{ ped.linea_tiempo() }}
+  </div>
+</div>
+{% endblock %}

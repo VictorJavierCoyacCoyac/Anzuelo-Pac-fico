@@ -1,0 +1,28 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Temporadas{% endblock %}
+{% block admin %}
+<h1>Calendario de temporadas</h1>
+<p class="texto-gris">Intensidad por mes: 0 = fuera de temporada, 1 = baja, 2 = media, 3 = alta. Los peces con 2 o más aparecen en “¿Qué pica este mes?”.</p>
+<form method="post">
+  {{ csrf() }}
+  <div class="tabla-envoltura">
+    <table class="tabla tabla-temporadas">
+      <thead><tr><th>Especie</th>{% for m in range(1, 13) %}<th class="{{ 'mes-actual-th' if m == mes_hoy else '' }}">{{ MESES_CORTOS[m - 1] }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for pez in peces %}
+        <tr>
+          <th scope="row">{{ pez.nombre }}</th>
+          {% for m in range(1, 13) %}
+          {% set val = mapa.get(pez.id, {}).get(m, 0) %}
+          <td class="int-{{ val }}"><select name="t-{{ pez.id }}-{{ m }}" aria-label="{{ pez.nombre }}, {{ MESES[m - 1] }}">
+            {% for n in range(4) %}<option value="{{ n }}" {% if n == val %}selected{% endif %}>{{ n }}</option>{% endfor %}</select></td>
+          {% endfor %}
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <button class="btn btn-coral mt" type="submit">Guardar calendario</button>
+</form>
+{% endblock %}

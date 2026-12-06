@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% from "cuenta/_form_registro.html" import form_registro %}
+{% block titulo %}Crear cuenta{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <section class="tarjeta formulario-centro">
+    <h1>Crear cuenta</h1>
+    <p class="texto-gris">Solo tres datos y listo. Con tu cuenta puedes comprar, ver tus pedidos y recibir avisos cuando llegue un producto.</p>
+    {% if errores %}<ul class="errores" role="alert">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+    {{ form_registro(form, request.args.get('next')) }}
+    <p class="centro mt">¿Ya tienes cuenta? <a href="{{ url_for('cuenta.login', next=request.args.get('next')) }}">Inicia sesión</a></p>
+  </section>
+</div>
+{% endblock %}

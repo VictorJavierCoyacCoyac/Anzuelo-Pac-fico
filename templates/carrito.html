@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Carrito{% endblock %}
+
+{% macro fila(l, en_kit=False, aplica=False) %}
+<tr class="{{ 'en-kit' if en_kit else '' }}">
+  <td>
+    <div class="fila">
+      <img class="mini" src="{{ url_for('static', filename=l.producto.imagen) }}" alt="" width="64" height="48">
+      <div>
+        <a href="{{ url_for('tienda.producto', slug=l.producto.slug) }}">{{ l.producto.nombre }}</a>
+        <div class="chico texto-gris">{{ l.producto.sku }}</div>
+        {% if l.excede %}<div class="chico mensaje-error-linea">Solo quedan {{ l.producto.existencias }} pieza(s): ajusta la cantidad.</div>{% endif %}
+      </div>
+    </div>
+  </td>
+  <td class="num">{{ l.precio|dinero }}</td>
+  <td>
+    <form method="post" action="{{ url_for('carrito.actualizar') }}" data-actualizar class="fila">
+      {{ csrf() }}
+      <input type="hidden" name="producto_id" value="{{ l.producto.id }}">
+      {% if l.kit_id %}<input type="hidden" name="kit_id" value="{{ l.kit_id }}">{% endif %}
+      <div class="cantidad" data-cantidad>
+        <button type="button" data-paso="-1" aria-label="Quitar una">−</button>
+        <input type="number" name="cantidad" value="{{ l.cantidad }}" min="1" max="{{ l.producto.existencias }}" aria-label="Cantidad de {{ l.producto.nombre }}">
+        <button type="button" data-paso="1" aria-label="Agregar una">+</button>
+      </div>
+      <noscript><button class="btn btn-chico" type="submit">Actualizar</button></noscript>
+    </form>
+  </td>
+  <td class="num">
+    {% if l.descuento %}<span class="tachado">{{ l.subtotal|dinero }}</span><br><strong>{{ (l.subtotal - l.descuento)|dinero }}</strong>
+    {% else %}<strong>{{ l.subtotal|dinero }}</strong>{% endif %}
+  </td>
+  <td>
+    <form method="post" action="{{ url_for('carrito.quitar') }}">
+      {{ csrf() }}
+      <input type="hidden" name="producto_id" value="{{ l.producto.id }}">
+      {% if l.kit_id %}<input type="hidden" name="kit_id" value="{{ l.kit_id }}">{% endif %}
+      <button class="btn-texto" type="submit" aria-label="Quitar {{ l.producto.nombre }}">Quitar</button>
+    </form>
+  </td>
+</tr>
+{% endmacro %}
+
+{% block contenido %}
+<div class="contenedor">
+  <h1 class="mt">Tu carrito</h1>
+  {% if not r.lineas %}
+  <div class="vacio-estado tarjeta">
+    <img src="{{ url_for('static', filename='img/peces/mojarra/nado-1.svg') }}" alt="" width="160" height="87">
+    <h2>Tu carrito está vacío</h2>
+    <p>¿No sabes por dónde empezar? Prueba el Laboratorio o arma un equipo completo para tu pez favorito.</p>
+    <div class="fila centrar">
+      <a class="btn" href="{{ url_for('tienda.catalogo') }}">Ver catálogo</a>
+      <a class="btn btn-borde" href="{{ url_for('tienda.laboratorio') }}">Ir al Laboratorio</a>
+    </div>
+  </div>
+  {% else %}
+  <div class="carrito-layout">
+    <div>
+      <div class="tabla-envoltura">
+        <table class="tabla tabla-carrito">
+          <thead><tr><th>Producto</th><th class="num">Precio</th><th>Cantidad</th><th class="num">Subtotal</th><th><span class="sr">Acciones</span></th></tr></thead>
+          <tbody>
+            {% for g in r.grupos %}
+            <tr class="grupo-kit">
+              <td colspan="4">
+                🎣 {{ g.kit.nombre if g.kit else 'Equipo' }}
+                {% if g.aplica %}<span class="insignia disponible">−{{ '%g'|format(g.kit.descuento_pct) }} % · ahorras {{ g.descuento|dinero }}</span>
+                {% else %}<span class="insignia pocas">Sin descuento: el equipo necesita al menos 2 piezas</span>{% endif %}
+              </td>
+              <td>
+                <form method="post" action="{{ url_for('carrito.quitar') }}" data-confirmar="¿Quitar todo el equipo del carrito?">
+                  {{ csrf() }}<input type="hidden" name="kit_id" value="{{ g.kit_id }}"><input type="hidden" name="todo_el_kit" value="1">
+                  <button class="btn-texto" type="submit">Quitar equipo</button>
+                </form>
+              </td>
+            </tr>
+            {% for l in g.lineas %}{{ fila(l, True, g.aplica) }}{% endfor %}
+            {% endfor %}
+            {% if r.grupos and r.sueltas %}<tr class="grupo-kit"><td colspan="5">Otros productos</td></tr>{% endif %}
+            {% for l in r.sueltas %}{{ fila(l) }}{% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <p class="mt"><a href="{{ url_for('tienda.catalogo') }}">← Seguir comprando</a></p>
+    </div>
+
+    <aside class="resumen tarjeta" aria-label="Resumen del pedido">
+      <h2>Resumen</h2>
+      <div class="campo">
+        {% if r.cupon %}
+        <div class="cupon-aplicado">
+          <span>Cupón <strong>{{ r.cupon.codigo }}</strong></span>
+          <form method="post" action="{{ url_for('carrito.quitar_cupon') }}">{{ csrf() }}<button class="btn-texto" type="submit">Quitar</button></form>
+        </div>
+        {% else %}
+        <form class="cupon-form" method="post" action="{{ url_for('carrito.aplicar_cupon') }}">
+          {{ csrf() }}
+          <label class="sr" for="codigo">Código de cupón</label>
+          <input id="codigo" name="codigo" type="text" placeholder="Código de cupón" autocomplete="off" maxlength="20" required>
+          <button class="btn btn-turquesa" type="submit">Aplicar</button>
+        </form>
+        {% if r.codigo_cupon and r.motivo_cupon %}<p class="chico mensaje-error-linea">{{ r.motivo_cupon }}</p>{% endif %}
+        {% endif %}
+      </div>
+      <dl>
+        <dt>Subtotal ({{ r.articulos }} artículo{{ '' if r.articulos == 1 else 's' }})</dt><dd>{{ r.subtotal|dinero }}</dd>
+        {% if r.descuento_kit %}<dt>Descuento por equipo</dt><dd class="descuento">−{{ r.descuento_kit|dinero }}</dd>{% endif %}
+        {% if r.descuento_cupon %}<dt>Cupón {{ r.cupon.codigo }}</dt><dd class="descuento">−{{ r.descuento_cupon|dinero }}</dd>{% endif %}
+        <dt>IVA 16 %</dt><dd>{{ r.iva|dinero }}</dd>
+        <dt>Envío{% if r.envio_estimado %} <span class="chico">(estimado en Culiacán)</span>{% endif %}</dt><dd>{{ r.envio|dinero if r.envio else 'Gratis' }}</dd>
+        <dt class="total">Total</dt><dd class="total">{{ r.total|dinero }}</dd>
+      </dl>
+      {% if r.envio and r.falta_para_envio_gratis %}
+      <p class="chico texto-gris">Te faltan <strong>{{ r.falta_para_envio_gratis|dinero }}</strong> (antes de IVA) para el envío gratis en Culiacán.</p>
+      {% endif %}
+      <p class="chico texto-gris">Precios en MXN. El IVA se calcula después de los descuentos. Recoger en tienda no tiene costo.</p>
+      {% if r.hay_excedentes %}
+      <p class="errores">Ajusta las cantidades marcadas antes de pagar.</p>
+      <span class="btn btn-coral btn-bloque deshabilitado" aria-disabled="true">Continuar al pago</span>
+      {% else %}
+      <a class="btn btn-coral btn-bloque" href="{{ url_for('carrito.checkout') }}">Continuar al pago</a>
+      {% endif %}
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

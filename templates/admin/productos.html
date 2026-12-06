@@ -1,0 +1,36 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import csrf, insignia_stock %}
+{% block titulo %}Productos{% endblock %}
+{% block admin %}
+<div class="fila-entre">
+  <h1 class="mb0">Productos</h1>
+  <a class="btn btn-coral" href="{{ url_for('admin.producto_form') }}">+ Nuevo producto</a>
+</div>
+<form class="filtros-linea mt" method="get">
+  <div class="campo"><label for="q">Buscar</label><input id="q" name="q" type="search" value="{{ q }}" placeholder="Nombre o SKU"></div>
+  <div class="campo"><label for="cat">Categoría</label>
+    <select id="cat" name="cat" data-autoenviar><option value="">Todas</option>{% for c in categorias %}<option value="{{ c.slug }}" {% if c.slug == cat %}selected{% endif %}>{{ c.nombre }}</option>{% endfor %}</select></div>
+  <button class="btn" type="submit">Filtrar</button>
+</form>
+<div class="tabla-envoltura">
+  <table class="tabla">
+    <thead><tr><th></th><th>Producto</th><th>Categoría</th><th class="num">Precio</th><th class="num">Existencias</th><th>Visible</th><th></th></tr></thead>
+    <tbody>
+      {% for p in productos %}
+      <tr>
+        <td><img class="mini" src="{{ url_for('static', filename=p.imagen) }}" alt="" width="64" height="48"></td>
+        <td><strong>{{ p.nombre }}</strong><div class="chico texto-gris">{{ p.sku }}{% if p.destacado %} · ⭐ destacado{% endif %}</div></td>
+        <td>{{ p.categoria }}</td>
+        <td class="num">{{ p.precio|dinero }}</td>
+        <td class="num">{{ insignia_stock(p.existencias) }} {{ p.existencias }}</td>
+        <td>{{ 'Sí' if p.activo else 'Oculto' }}</td>
+        <td class="acciones-tabla">
+          <a class="btn btn-chico btn-borde" href="{{ url_for('admin.producto_form', pid=p.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('admin.producto_activo', pid=p.id) }}">{{ csrf() }}<button class="btn-texto chico" type="submit">{{ 'Ocultar' if p.activo else 'Mostrar' }}</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

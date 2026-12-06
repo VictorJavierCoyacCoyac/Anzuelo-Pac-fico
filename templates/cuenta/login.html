@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf %}
+{% from "cuenta/_form_registro.html" import form_registro %}
+{% block titulo %}Iniciar sesión{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <div class="acceso">
+    <section class="tarjeta">
+      <h1>Iniciar sesión</h1>
+      {% if error %}<p class="errores" role="alert">{{ error }}</p>{% endif %}
+      <form method="post">
+        {{ csrf() }}
+        <div class="campo"><label for="email">Correo electrónico</label><input id="email" name="email" type="email" required autocomplete="username" value="{{ form.get('email', '') }}"></div>
+        <div class="campo"><label for="password">Contraseña</label><input id="password" name="password" type="password" required autocomplete="current-password"></div>
+        <button class="btn btn-bloque" type="submit">Entrar</button>
+      </form>
+      <p class="chico texto-gris centro mt">Tu carrito se conserva al iniciar sesión.</p>
+    </section>
+    <section class="tarjeta">
+      <h2>¿Primera vez? Crea tu cuenta</h2>
+      <p class="texto-gris chico">En segundos, y sigues comprando donde te quedaste.</p>
+      {{ form_registro({}, request.args.get('next')) }}
+    </section>
+  </div>
+</div>
+{% endblock %}

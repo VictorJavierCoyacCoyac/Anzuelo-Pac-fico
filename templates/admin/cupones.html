@@ -1,0 +1,33 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Cupones{% endblock %}
+{% block admin %}
+<div class="fila-entre">
+  <h1 class="mb0">Cupones</h1>
+  <a class="btn btn-coral" href="{{ url_for('admin.cupon_form') }}">+ Nuevo cupón</a>
+</div>
+<div class="tabla-envoltura mt">
+  <table class="tabla">
+    <thead><tr><th>Código</th><th>Descuento</th><th class="num">Compra mín.</th><th>Vigencia</th><th class="num">Usos</th><th class="num">Descuento total</th><th>Estado</th><th></th></tr></thead>
+    <tbody>
+      {% for c in cupones %}
+      {% set vigente = (not c.inicio or c.inicio <= hoy) and (not c.fin or c.fin >= hoy) %}
+      <tr>
+        <td><strong>{{ c.codigo }}</strong>{% if c.destacado %} ⭐{% endif %}<div class="chico texto-gris">{{ c.descripcion or '' }}</div></td>
+        <td>{{ ('%g %%'|format(c.valor)) if c.tipo == 'porcentaje' else c.valor|dinero }}{% if c.solo_primera_compra %}<div class="chico texto-gris">solo 1.ª compra</div>{% endif %}</td>
+        <td class="num">{{ c.compra_minima|dinero }}</td>
+        <td>{{ c.inicio|fecha if c.inicio else '—' }} a {{ c.fin|fecha if c.fin else '—' }}</td>
+        <td class="num">{{ c.usos }}{% if c.usos_maximos %} / {{ c.usos_maximos }}{% endif %}<div class="chico texto-gris">{{ c.usos_por_cliente }} por cliente</div></td>
+        <td class="num">{{ c.descuento_total|dinero }}</td>
+        <td>{% if not c.activo %}<span class="insignia agotado">Inactivo</span>{% elif not vigente %}<span class="insignia pocas">Fuera de vigencia</span>{% else %}<span class="insignia disponible">Vigente</span>{% endif %}</td>
+        <td class="acciones-tabla">
+          <a class="btn btn-chico btn-borde" href="{{ url_for('admin.cupon_form', cid=c.id) }}">Editar</a>
+          <form method="post" action="{{ url_for('admin.cupon_activo', cid=c.id) }}">{{ csrf() }}<button class="btn-texto chico" type="submit">{{ 'Desactivar' if c.activo else 'Activar' }}</button></form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="chico texto-gris mt">Un solo cupón por pedido. Se aplica después del descuento por equipo y antes del IVA. Si un pedido se cancela, su uso se libera.</p>
+{% endblock %}

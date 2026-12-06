@@ -1,0 +1,58 @@
+{% extends "admin/_base.html" %}
+{% block titulo %}Inventario{% endblock %}
+{% block admin %}
+<h1>Inventario</h1>
+<div class="fila-entre">
+  <div class="leyenda">
+    <span><span class="semaforo verde"></span>Suficiente</span>
+    <span><span class="semaforo amarillo"></span>Bajo el mínimo</span>
+    <span><span class="semaforo rojo"></span>Agotado</span>
+  </div>
+  <form method="get" class="fila">
+    <label for="orden" class="chico">Ordenar por</label>
+    <select id="orden" name="orden" data-autoenviar>
+      {% for val, txt in [('estado', 'Estado (alertas primero)'), ('espera', 'Clientes en espera'), ('existencias', 'Existencias'), ('nombre', 'Nombre')] %}
+      <option value="{{ val }}" {% if val == orden %}selected{% endif %}>{{ txt }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+<div class="tabla-envoltura mt">
+  <table class="tabla">
+    <thead><tr><th>Estado</th><th>Producto</th><th>Categoría</th><th class="num">Existencias</th><th class="num">Mínimo</th>
+      <th class="num"><a href="{{ url_for('admin.inventario', orden='espera') }}" title="Ordenar por clientes en espera">En espera ↓</a></th><th></th></tr></thead>
+    <tbody>
+      {% for p in productos %}
+      {% set color = 'rojo' if p.existencias == 0 else ('amarillo' if p.existencias < p.stock_minimo else 'verde') %}
+      <tr>
+        <td><span class="semaforo {{ color }}" title="{{ {'rojo': 'Agotado', 'amarillo': 'Bajo el mínimo', 'verde': 'Suficiente'}[color] }}"></span><span class="sr">{{ color }}</span></td>
+        <td><strong>{{ p.nombre }}</strong><div class="chico texto-gris">{{ p.sku }}</div></td>
+        <td>{{ p.categoria }}</td>
+        <td class="num"><strong>{{ p.existencias }}</strong></td>
+        <td class="num">{{ p.stock_minimo }}</td>
+        <td class="num">{% if p.en_espera %}<span class="insignia temporada">{{ p.en_espera }}</span>{% else %}0{% endif %}</td>
+        <td class="acciones-tabla">
+          <a class="btn btn-chico" href="{{ url_for('admin.movimiento', pid=p.id, tipo='entrada') }}">Entrada</a>
+          <a class="btn btn-chico btn-borde" href="{{ url_for('admin.movimiento', pid=p.id, tipo='ajuste') }}">Ajuste</a>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<section class="seccion">
+  <h2>Últimos movimientos</h2>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Fecha</th><th>Producto</th><th>Tipo</th><th class="num">Cantidad</th><th class="num">Resultante</th><th>Motivo</th><th>Usuario</th></tr></thead>
+      <tbody>
+        {% for m in movimientos %}
+        <tr><td>{{ m.creado_en|fecha_hora }}</td><td>{{ m.nombre }}</td><td>{{ m.tipo }}</td>
+          <td class="num">{{ '%+d'|format(m.cantidad) }}</td><td class="num">{{ m.existencia_resultante }}</td>
+          <td>{{ m.motivo or '' }}</td><td>{{ m.usuario or '' }}</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros.html" import tarjeta_producto, insignia_stock, estrellas, csrf, boton_kit %}
+{% block titulo %}{{ p.nombre }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta">
+    <a href="{{ url_for('tienda.inicio') }}">Inicio</a> › <a href="{{ url_for('tienda.catalogo') }}">Catálogo</a> ›
+    <a href="{{ url_for('tienda.catalogo', cat=p.categoria_slug) }}">{{ p.categoria }}</a> › {{ p.nombre }}
+  </nav>
+
+  <div class="detalle">
+    <div class="detalle-imagen">
+      <div class="insignias">
+        {{ insignia_stock(p.existencias) }}
+        {% if temporada %}<span class="insignia temporada">En temporada</span>{% endif %}
+      </div>
+      <figure class="galeria" data-galeria>
+        {% set g0 = galeria[0] %}
+        <img class="galeria-principal {{ 'agotado-img' if p.existencias <= 0 else '' }}" src="{{ url_for('static', filename=g0.ruta) }}"
+             alt="{{ g0.alt or p.nombre }}" width="800" height="600" data-galeria-principal>
+        <figcaption class="credito" data-galeria-credito>{% if g0.autor %}Foto: <a href="{{ g0.fuente_url }}" rel="noopener" target="_blank">{{ g0.autor }}</a> · {{ g0.licencia }}{% endif %}</figcaption>
+      </figure>
+      {% if galeria|length > 1 %}
+      <div class="galeria-miniaturas" role="group" aria-label="Más fotos de {{ p.nombre }}">
+        {% for im in galeria %}
+        <a href="{{ url_for('static', filename=im.ruta) }}" class="miniatura" aria-current="{{ 'true' if loop.first else 'false' }}"
+           data-ruta="{{ url_for('static', filename=im.ruta) }}" data-alt="{{ im.alt or p.nombre }}"
+           data-credito="{{ im.autor or '' }}" data-licencia="{{ im.licencia or '' }}" data-fuente="{{ im.fuente_url or '' }}">
+          <img src="{{ url_for('static', filename=im.ruta) }}" alt="Foto {{ loop.index }} de {{ galeria|length }}" width="96" height="72">
+        </a>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+
+    <div>
+      <p class="texto-gris chico mb0">SKU: {{ p.sku }}</p>
+      <h1>{{ p.nombre }}</h1>
+      <div class="precio">{{ p.precio|dinero }} <small>MXN + IVA</small></div>
+      <p class="chico texto-gris">
+        {% if p.existencias > 0 %}{{ p.existencias }} pieza{{ '' if p.existencias == 1 else 's' }} en existencia{% else %}Sin existencias por ahora{% endif %}
+      </p>
+      <p>{{ p.descripcion }}</p>
+
+      {% if p.existencias > 0 %}
+      <form class="comprar" method="post" action="{{ url_for('carrito.agregar') }}" data-agregar>
+        {{ csrf() }}
+        <input type="hidden" name="producto_id" value="{{ p.id }}">
+        <div class="cantidad" data-cantidad>
+          <button type="button" data-paso="-1" aria-label="Quitar una">−</button>
+          <input type="number" name="cantidad" value="1" min="1" max="{{ p.existencias }}" aria-label="Cantidad" inputmode="numeric">
+          <button type="button" data-paso="1" aria-label="Agregar una">+</button>
+        </div>
+        <button class="btn btn-coral" type="submit">Agregar al carrito</button>
+      </form>
+      {% else %}
+      <div class="tarjeta">
+        <p class="mb0"><strong>Este producto está agotado.</strong> Te avisamos en cuanto llegue.</p>
+        <div class="comprar">
+          {% if aviso %}
+          <span class="btn btn-turquesa deshabilitado" aria-disabled="true">Te avisaremos ✓</span>
+          <form method="post" action="{{ url_for('tienda.avisame_cancelar', slug=p.slug) }}">{{ csrf() }}<button class="btn-texto" type="submit">Cancelar aviso</button></form>
+          {% elif usuario %}
+          <form method="post" action="{{ url_for('tienda.avisame', slug=p.slug) }}">{{ csrf() }}<button class="btn btn-coral" type="submit">Avísame cuando llegue</button></form>
+          {% else %}
+          <a class="btn btn-coral" href="{{ url_for('cuenta.login', next=request.path) }}">Avísame cuando llegue</a>
+          <span class="chico texto-gris">Inicia sesión para recibir el aviso.</span>
+          {% endif %}
+        </div>
+      </div>
+      {% endif %}
+
+      <h2 class="mt">Ficha técnica</h2>
+      <table class="ficha">
+        <tr><th scope="row">Categoría</th><td>{{ p.categoria }}</td></tr>
+        <tr><th scope="row">Tamaño</th><td>{{ p.tamano or '—' }}</td></tr>
+        <tr><th scope="row">Material</th><td>{{ p.material or '—' }}</td></tr>
+        <tr><th scope="row">Peso</th><td>{% if p.peso_g %}{{ '%g'|format(p.peso_g) }} g{% else %}—{% endif %}</td></tr>
+        <tr><th scope="row">Uso</th><td>{{ {'salada': 'Agua salada', 'dulce': 'Agua dulce', 'ambas': 'Agua dulce y salada'}.get(p.tipo_agua, '—') }}</td></tr>
+      </table>
+    </div>
+  </div>
+
+  {% if peces %}
+  <section class="seccion">
+    <div class="seccion-titulo">
+      <h2>Peces que atrae</h2>
+      <a class="btn btn-borde btn-chico" href="{{ url_for('tienda.laboratorio', anzuelo=p.id) }}">Ver en el Laboratorio →</a>
+    </div>
+    <div class="peces-atrae">
+      {% for pez in peces %}
+      <article class="pez-ficha">
+        <img src="{{ url_for('static', filename=pez.frames[0]) }}" alt="" width="96" height="52">
+        <div>
+          <strong>{{ pez.nombre }}</strong> {% if pez.en_temporada %}<span class="insignia temporada">En temporada</span>{% endif %}
+          <div class="cientifico">{{ pez.nombre_cientifico }}</div>
+          {{ estrellas(pez.nivel) }}
+          <p class="chico mb0">{{ pez.motivo }}</p>
+          <div class="mt-chico">{{ boton_kit(pez.slug, 'Arma tu equipo', 'btn btn-borde btn-chico') }}</div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="nota-didactica">Información orientativa con fines didácticos.</p>
+  </section>
+  {% endif %}
+
+  {% if relacionados %}
+  <section class="seccion">
+    <div class="seccion-titulo"><h2>Productos relacionados</h2></div>
+    <div class="rejilla">{% for r in relacionados %}{{ tarjeta_producto(r) }}{% endfor %}</div>
+  </section>
+  {% endif %}
+</div>
+{% endblock %}

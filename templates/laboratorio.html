@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini_pez %}
+{% block titulo %}Laboratorio de Anzuelos{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <div class="lab-cabecera">
+    <div>
+      <h1 class="mb0">Laboratorio de Anzuelos</h1>
+      <p class="texto-gris mb0">Descubre qué peces del Pacífico atrae cada anzuelo y arma tu equipo.</p>
+    </div>
+    <div class="interruptor" role="group" aria-label="Modo del laboratorio">
+      <button type="button" data-modo="anzuelo" aria-pressed="{{ 'false' if modo == 'pez' else 'true' }}">Por anzuelo</button>
+      <button type="button" data-modo="pez" aria-pressed="{{ 'true' if modo == 'pez' else 'false' }}">Por pez</button>
+    </div>
+  </div>
+
+  <!-- ============ Modo "Por anzuelo" ============ -->
+  <section id="modo-anzuelo" {% if modo == 'pez' %}class="oculto"{% endif %} aria-label="Elegir por anzuelo">
+    <h2 class="sr">1. Elige un anzuelo</h2>
+    <div class="carrusel" id="lista-anzuelos">
+      {% for a in anzuelos %}
+      <button type="button" class="anzuelo-tarjeta" aria-pressed="false"
+              data-id="{{ a.id }}" data-nombre="{{ a.nombre }}" data-slug="{{ a.slug }}"
+              data-img="{{ url_for('static', filename=a.img_grande) }}">
+        <span class="clase">Clase {{ 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'[loop.index0] if loop.index0 < 26 else loop.index }}</span>
+        <img src="{{ url_for('static', filename=a.img_grande) }}" alt="" width="61" height="92">
+        <strong>{{ a.nombre.split('(')[0] }}</strong>
+        <small>{{ a.tamano }} · {{ a.num_peces }} {{ 'pez' if a.num_peces == 1 else 'peces' }}</small>
+      </button>
+      {% endfor %}
+    </div>
+
+    <div class="pecera" id="pecera">
+      <svg class="pecera-fondo" viewBox="0 0 1000 560" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="agua" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#3fc1d6"/><stop offset="0.45" stop-color="#1a86a8"/><stop offset="1" stop-color="#0a3f5a"/>
+          </linearGradient>
+          <linearGradient id="luz" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ffffff" stop-opacity="0.9"/><stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="arena" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#f1dfb4"/><stop offset="1" stop-color="#cdb27a"/>
+          </linearGradient>
+        </defs>
+        <rect width="1000" height="560" fill="url(#agua)"/>
+        <polygon class="rayo" points="120,0 230,0 380,560 200,560" fill="url(#luz)" opacity="0.15"/>
+        <polygon class="rayo r2" points="430,0 500,0 600,560 470,560" fill="url(#luz)" opacity="0.12"/>
+        <polygon class="rayo r3" points="720,0 820,0 930,560 770,560" fill="url(#luz)" opacity="0.14"/>
+        <path d="M0,480 C120,455 220,500 360,478 C500,456 640,505 780,480 C880,462 950,470 1000,476 L1000,560 L0,560 Z" fill="url(#arena)"/>
+        <ellipse cx="160" cy="505" rx="60" ry="26" fill="#7d8a93"/><ellipse cx="200" cy="512" rx="40" ry="18" fill="#94a1a9"/>
+        <ellipse cx="860" cy="500" rx="48" ry="22" fill="#7d8a93"/>
+        <path class="alga" d="M90,490 C70,440 110,410 88,360 C70,320 100,290 92,260" fill="none" stroke="#2f8f5b" stroke-width="10" stroke-linecap="round"/>
+        <path class="alga a2" d="M120,495 C140,450 105,420 125,380 C142,345 118,320 128,295" fill="none" stroke="#3aa86b" stroke-width="8" stroke-linecap="round"/>
+        <path class="alga" d="M900,488 C880,450 920,420 898,380 C882,350 905,330 898,310" fill="none" stroke="#2f8f5b" stroke-width="10" stroke-linecap="round"/>
+        <path class="alga a2" d="M935,492 C955,455 925,430 942,400" fill="none" stroke="#3aa86b" stroke-width="8" stroke-linecap="round"/>
+        <path d="M600,520 l10,-16 l10,16 z" fill="#e8684a" opacity="0.8"/>
+        <circle cx="660" cy="522" r="7" fill="#f6c1b8"/><circle cx="420" cy="526" r="5" fill="#fff" opacity="0.7"/>
+      </svg>
+      <div class="burbujas" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span><span></span></div>
+      <span class="sedal oculto" id="sedal"></span>
+      <button type="button" class="anzuelo-colgado oculto" id="anzuelo-colgado" aria-pressed="false" aria-describedby="pista-anzuelo">
+        <img id="anzuelo-colgado-img" src="" alt="Anzuelo seleccionado" width="72" height="108">
+        <span class="pista" id="pista-anzuelo">Pasa el mouse o toca</span>
+      </button>
+      <div class="pecera-vacia" id="pecera-vacia">Elige un anzuelo para ver qué peces atrae 🎣</div>
+    </div>
+
+    <div class="seccion-titulo mt">
+      <h2 class="mb0" id="titulo-peces" aria-live="polite">Peces que atrae</h2>
+      <a class="chico" id="enlace-producto" href="#" hidden>Ver el producto →</a>
+    </div>
+    <div class="peces-tarjetas" id="peces-tarjetas"></div>
+  </section>
+
+  <!-- ============ Modo "Por pez" ============ -->
+  <section id="modo-pez" {% if modo != 'pez' %}class="oculto"{% endif %} aria-label="Elegir por pez">
+    <h2>1. ¿Qué quieres pescar?</h2>
+    <div class="selector-peces" id="selector-peces">
+      {% for pez in peces %}
+      <button type="button" class="pez-boton" data-slug="{{ pez.slug }}" aria-pressed="false">
+        <img src="{{ url_for('static', filename=pez.frames[0]) }}" alt="" width="84" height="46">
+        {{ pez.nombre }}
+        {% if pez.en_temporada %}<span class="insignia temporada">En temporada</span>{% endif %}
+      </button>
+      {% endfor %}
+    </div>
+    <div id="resultado-pez" class="oculto">
+      <div class="dos-columnas mt">
+        <div>
+          <h2 id="titulo-ranking">Anzuelos que lo atraen</h2>
+          <div class="ranking" id="ranking"></div>
+        </div>
+        <div class="tarjeta">
+          <h2>Equipo recomendado</h2>
+          <div id="kit-en-linea" class="kit-panel"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <p class="nota-didactica">Información orientativa con fines didácticos. Los niveles de atracción (★ a ★★★) son una guía general; el resultado real depende de la carnada, la zona y el clima.</p>
+</div>
+
+<script type="application/json" id="datos-lab">{{ {
+  'anzuelo_inicial': anzuelo_inicial,
+  'modo': modo,
+  'pez_inicial': pez_inicial,
+  'api_peces': url_for('tienda.api_peces_de_anzuelo', pid=0)[:-7],
+  'api_anzuelos': url_for('tienda.api_anzuelos_de_pez', slug='SLUG'),
+  'url_equipo': url_for('tienda.equipo', slug='SLUG'),
+  'peces': peces|map(attribute='slug')|list,
+} | tojson }}</script>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/laboratorio.js') }}" defer></script>{% endblock %}

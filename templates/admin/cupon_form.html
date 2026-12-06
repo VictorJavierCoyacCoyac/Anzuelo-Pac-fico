@@ -1,0 +1,42 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}{{ 'Editar' if c else 'Nuevo' }} cupón{% endblock %}
+{% block admin %}
+{% macro v(campo, defecto='') -%}{{ f.get(campo, defecto) if f else (c[campo] if c and c[campo] is not none else defecto) }}{%- endmacro %}
+{% macro marcado(campo, defecto=False) -%}{% if f %}{{ 'checked' if f.get(campo) }}{% elif c %}{{ 'checked' if c[campo] }}{% elif defecto %}checked{% endif %}{%- endmacro %}
+<nav class="migas"><a href="{{ url_for('admin.cupones') }}">Cupones</a> › {{ c.codigo if c else 'Nuevo' }}</nav>
+<h1>{{ 'Editar cupón' if c else 'Nuevo cupón' }}</h1>
+{% if errores %}<ul class="errores" role="alert">{% for e in errores %}<li>{{ e }}</li>{% endfor %}</ul>{% endif %}
+<form class="tarjeta" method="post">
+  {{ csrf() }}
+  <div class="campos-2">
+    <div class="campo"><label for="codigo">Código</label><input id="codigo" name="codigo" type="text" required maxlength="20" value="{{ v('codigo') }}" placeholder="VERANO2026"></div>
+    <div class="campo"><label for="descripcion">Descripción (se muestra en el inicio)</label><input id="descripcion" name="descripcion" type="text" value="{{ v('descripcion') }}"></div>
+  </div>
+  <div class="campos-3">
+    <div class="campo"><label for="tipo">Tipo</label>
+      <select id="tipo" name="tipo">{% set t = v('tipo', 'porcentaje') %}
+        <option value="porcentaje" {% if t == 'porcentaje' %}selected{% endif %}>Porcentaje (%)</option>
+        <option value="monto" {% if t == 'monto' %}selected{% endif %}>Monto fijo ($)</option></select></div>
+    <div class="campo"><label for="valor">Valor</label><input id="valor" name="valor" type="number" min="0.01" step="0.01" required value="{{ v('valor') }}"></div>
+    <div class="campo"><label for="compra_minima">Compra mínima ($)</label><input id="compra_minima" name="compra_minima" type="number" min="0" step="0.01" value="{{ v('compra_minima', 0) }}"></div>
+  </div>
+  <div class="campos-2">
+    <div class="campo"><label for="inicio">Inicio de vigencia</label><input id="inicio" name="inicio" type="date" value="{{ v('inicio') }}"></div>
+    <div class="campo"><label for="fin">Fin de vigencia (incluido)</label><input id="fin" name="fin" type="date" value="{{ v('fin') }}"></div>
+  </div>
+  <div class="campos-2">
+    <div class="campo"><label for="usos_maximos">Usos máximos totales</label><input id="usos_maximos" name="usos_maximos" type="number" min="0" step="1" value="{{ v('usos_maximos') }}"><p class="ayuda">Vacío o 0 = sin límite.</p></div>
+    <div class="campo"><label for="usos_por_cliente">Usos por cliente</label><input id="usos_por_cliente" name="usos_por_cliente" type="number" min="1" step="1" value="{{ v('usos_por_cliente', 1) }}"></div>
+  </div>
+  <div class="fila">
+    <label class="check"><input type="checkbox" name="solo_primera_compra" value="1" {{ marcado('solo_primera_compra') }}> Solo en la primera compra</label>
+    <label class="check"><input type="checkbox" name="destacado" value="1" {{ marcado('destacado') }}> Destacar en el inicio</label>
+    <label class="check"><input type="checkbox" name="activo" value="1" {{ marcado('activo', True) }}> Activo</label>
+  </div>
+  <div class="fila mt">
+    <button class="btn btn-coral" type="submit">Guardar cupón</button>
+    <a href="{{ url_for('admin.cupones') }}">Cancelar</a>
+  </div>
+</form>
+{% endblock %}

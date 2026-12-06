@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% from "_macros.html" import mini_pez, intensidad, boton_kit %}
+{% block titulo %}¿Qué pica este mes?{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <div class="lab-cabecera">
+    <div>
+      <h1 class="mb0">¿Qué pica este mes?</h1>
+      <p class="texto-gris mb0">Temporadas de pesca en Sinaloa: elige el mes y prepara el equipo adecuado.</p>
+    </div>
+  </div>
+
+  <nav class="meses-selector" aria-label="Elegir mes">
+    {% for m in range(1, 13) %}
+    <a href="{{ url_for('tienda.temporadas', mes=m) }}" class="{{ 'actual' if m == mes else '' }} {{ 'hoy' if m == mes_hoy else '' }}" {% if m == mes %}aria-current="true"{% endif %}>{{ MESES_CORTOS[m - 1] }}</a>
+    {% endfor %}
+  </nav>
+
+  <section class="seccion">
+    <h2>En temporada en {{ MESES[mes - 1] }}{% if mes == mes_hoy %} (este mes){% endif %}</h2>
+    {% if en_temporada %}
+    <div class="rejilla-3">
+      {% for pez in en_temporada %}
+      <article class="pez-temporada">
+        <div class="mini">{{ mini_pez(pez) }}</div>
+        <div>
+          <h3>{{ pez.nombre }}</h3>
+          <div class="chico">{{ intensidad(pez.intensidad) }} {{ ['', 'Baja', 'Media', 'Alta'][pez.intensidad] }}</div>
+          {% if pez.mejor_anzuelo %}<div class="chico texto-gris">Mejor anzuelo: <a href="{{ url_for('tienda.producto', slug=pez.mejor_anzuelo.slug) }}">{{ pez.mejor_anzuelo.nombre }}</a></div>{% endif %}
+          <div class="mt-chico">{{ boton_kit(pez.slug) }}</div>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    {% else %}
+    <p>En {{ MESES[mes - 1] }} ninguna especie del calendario está en temporada media o alta.</p>
+    {% endif %}
+  </section>
+
+  <section class="seccion">
+    <h2>Calendario anual</h2>
+    <div class="leyenda" aria-label="Leyenda">
+      <span><i class="int-0"></i> Fuera de temporada</span>
+      <span><i class="int-1"></i> Baja</span>
+      <span><i class="int-2"></i> Media</span>
+      <span><i class="int-3"></i> Alta</span>
+      <span class="texto-gris">· El recuadro coral marca el mes actual.</span>
+    </div>
+    <div class="tabla-envoltura">
+      <table class="mapa-calor">
+        <caption class="sr">Intensidad de temporada por especie y mes (0 a 3)</caption>
+        <thead>
+          <tr>
+            <th scope="col">Especie</th>
+            {% for m in range(1, 13) %}<th scope="col" class="{{ 'mes-actual' if m == mes_hoy else '' }}"><a href="{{ url_for('tienda.temporadas', mes=m) }}" class="{{ 'texto-blanco' if m == mes_hoy else '' }}">{{ MESES_CORTOS[m - 1] }}</a></th>{% endfor %}
+          </tr>
+        </thead>
+        <tbody>
+          {% for pez in peces %}
+          <tr>
+            <th scope="row" class="pez-nombre"><a href="{{ url_for('tienda.laboratorio', modo='pez', pez=pez.slug) }}">{{ pez.nombre }}</a></th>
+            {% for m in range(1, 13) %}
+            {% set v = mapa.get(pez.id, {}).get(m, 0) %}
+            <td class="int-{{ v }} {{ 'mes-actual' if m == mes_hoy else '' }} {{ 'mes-sel' if m == mes and m != mes_hoy else '' }}" title="{{ pez.nombre }} · {{ MESES[m - 1] }}: {{ ['fuera de temporada', 'baja', 'media', 'alta'][v] }}">{{ v if v else '' }}</td>
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <p class="nota-didactica">Calendario orientativo con fines didácticos.</p>
+  </section>
+</div>
+{% endblock %}

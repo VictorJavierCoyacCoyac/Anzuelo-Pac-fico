@@ -1,0 +1,40 @@
+{% extends "admin/_base.html" %}
+{% from "_macros.html" import csrf %}
+{% block titulo %}Movimiento de inventario{% endblock %}
+{% block admin %}
+<nav class="migas"><a href="{{ url_for('admin.inventario') }}">Inventario</a> › {{ p.nombre }}</nav>
+<h1>{{ p.nombre }}</h1>
+<p>Existencias actuales: <strong>{{ p.existencias }}</strong> · mínimo {{ p.stock_minimo }}
+  {% if en_espera %} · <span class="insignia temporada">{{ en_espera }} cliente(s) en espera</span>{% endif %}</p>
+{% if error %}<p class="errores" role="alert">{{ error }}</p>{% endif %}
+<form class="tarjeta" method="post" id="form-movimiento">
+  {{ csrf() }}
+  <div class="opciones campos-2">
+    <label class="opcion"><input type="radio" name="tipo" value="entrada" {% if tipo != 'ajuste' %}checked{% endif %}>
+      <span><strong>Entrada de mercancía</strong><br><span class="chico texto-gris">Suma piezas. Si había clientes esperando, se les notifica.</span></span></label>
+    <label class="opcion"><input type="radio" name="tipo" value="ajuste" {% if tipo == 'ajuste' %}checked{% endif %}>
+      <span><strong>Ajuste</strong><br><span class="chico texto-gris">Corrige el conteo (usa negativo para restar). Requiere motivo.</span></span></label>
+  </div>
+  <div class="campos-2 mt">
+    <div class="campo"><label for="cantidad">Cantidad</label><input id="cantidad" name="cantidad" type="number" step="1" required value="{{ request.form.get('cantidad', '') }}">
+      <p class="ayuda" id="ayuda-cantidad">Piezas que llegaron.</p></div>
+    <div class="campo"><label for="motivo">Motivo</label><input id="motivo" name="motivo" type="text" value="{{ request.form.get('motivo', '') }}" placeholder="Ej. Pedido al proveedor #123, merma, conteo físico…"></div>
+  </div>
+  <button class="btn btn-coral" type="submit">Registrar movimiento</button>
+</form>
+
+<section class="seccion">
+  <h2>Historial del producto</h2>
+  <div class="tabla-envoltura">
+    <table class="tabla">
+      <thead><tr><th>Fecha</th><th>Tipo</th><th class="num">Cantidad</th><th class="num">Resultante</th><th>Motivo</th><th>Usuario</th></tr></thead>
+      <tbody>
+        {% for m in historial %}
+        <tr><td>{{ m.creado_en|fecha_hora }}</td><td>{{ m.tipo }}</td><td class="num">{{ '%+d'|format(m.cantidad) }}</td>
+          <td class="num">{{ m.existencia_resultante }}</td><td>{{ m.motivo or '' }}</td><td>{{ m.usuario or '' }}</td></tr>
+        {% else %}<tr><td colspan="6">Sin movimientos.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

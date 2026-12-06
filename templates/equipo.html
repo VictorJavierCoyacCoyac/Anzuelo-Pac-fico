@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% from "_macros.html" import csrf, mini_pez %}
+{% block titulo %}{{ kit.kit.nombre }}{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <nav class="migas" aria-label="Ruta"><a href="{{ url_for('tienda.inicio') }}">Inicio</a> › <a href="{{ url_for('tienda.laboratorio', modo='pez', pez=kit.pez.slug) }}">Laboratorio</a> › {{ kit.kit.nombre }}</nav>
+  <div class="dos-columnas">
+    <section class="tarjeta kit-panel">
+      <div class="fila">
+        <div class="mini-equipo">{{ mini_pez({'nombre': kit.pez.nombre, 'frames': kit.pez.frames}, 'mini-animada', 140) }}</div>
+        <div>
+          <h1 class="mb0">{{ kit.kit.nombre }}</h1>
+          <p class="texto-gris mb0"><em>{{ kit.pez.cientifico }}</em></p>
+        </div>
+      </div>
+      <p class="chico texto-gris mt">Desmarca lo que ya tengas. Con 2 piezas o más obtienes {{ '%g'|format(kit.kit.descuento_pct) }} % de descuento en el equipo. Precios sin IVA.</p>
+      <form id="form-equipo" method="post" action="{{ url_for('carrito.agregar_kit') }}" data-pct="{{ kit.kit.descuento_pct }}">
+        {{ csrf() }}
+        <input type="hidden" name="pez" value="{{ kit.pez.slug }}">
+        {% for p in kit.piezas %}
+        <label class="pieza {{ '' if p.disponible else 'no-disponible' }}">
+          <input type="checkbox" name="productos" value="{{ p.producto.id }}" data-precio="{{ p.producto.precio }}" data-cantidad="{{ p.cantidad }}" {% if p.disponible %}checked{% else %}disabled{% endif %}>
+          <img src="{{ url_for('static', filename=p.producto.imagen) }}" alt="" width="72" height="54">
+          <div>
+            <div class="rol">{{ p.rol_nombre }}</div>
+            <a href="{{ url_for('tienda.producto', slug=p.producto.slug) }}">{{ p.producto.nombre }}</a>
+            {% if p.sustituye_a %}<div class="sustituye">Sustituye a «{{ p.sustituye_a.nombre }}» (agotado)</div>{% endif %}
+            {% if p.disponible %}<div class="chico texto-gris">{{ p.producto.existencias }} en existencia</div>
+            {% else %}<div class="chico"><span class="insignia agotado">No disponible</span> <a href="{{ url_for('tienda.producto', slug=p.producto.slug) }}">Avísame cuando llegue</a></div>{% endif %}
+          </div>
+          <strong class="precio-pieza">{{ (p.producto.precio * p.cantidad)|dinero }}</strong>
+        </label>
+        {% endfor %}
+        <div class="kit-totales">
+          <div>
+            <div class="normal" id="eq-normal"></div>
+            <div class="final" id="eq-final"></div>
+            <div id="eq-nota"></div>
+          </div>
+          <button class="btn btn-coral" type="submit">Agregar equipo al carrito</button>
+        </div>
+      </form>
+    </section>
+    <aside class="tarjeta">
+      <h2>¿Cómo se arma?</h2>
+      <ul>
+        <li><strong>Anzuelo:</strong> el de mayor nivel de atracción para este pez en el Laboratorio.</li>
+        <li><strong>Línea:</strong> con la resistencia adecuada a la especie.</li>
+        <li><strong>Plomada o flotador:</strong> según si se pesca a fondo o a media agua.</li>
+        <li><strong>Señuelo:</strong> solo para especies que atacan señuelos.</li>
+      </ul>
+      <p class="chico texto-gris">Si una pieza se agota, la cambiamos automáticamente por una alternativa equivalente.</p>
+      <a class="btn btn-borde btn-chico" href="{{ url_for('tienda.laboratorio', modo='pez', pez=kit.pez.slug) }}">Ver anzuelos para {{ kit.pez.nombre|lower }}</a>
+    </aside>
+  </div>
+</div>
+{% endblock %}

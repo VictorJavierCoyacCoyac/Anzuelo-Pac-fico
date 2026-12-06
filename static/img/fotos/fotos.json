@@ -1,0 +1,600 @@
+{
+ "ANZ-CIR-40": [
+  {
+   "archivo": "anz-cir-40-1.jpg",
+   "alt": "Anzuelo circular aparejado con línea",
+   "autor": "Riquix",
+   "licencia": "CC BY 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Angelhaken.jpg"
+  }
+ ],
+ "ANZ-J-20": [
+  {
+   "archivo": "anz-j-20-1.jpg",
+   "alt": "Anzuelos tipo J de acero en varios tamaños",
+   "autor": "daniel jaeger",
+   "licencia": "CC BY-SA 2.5",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_hooks_on_white_surface.jpg"
+  }
+ ],
+ "ANZ-TRI-2": [
+  {
+   "archivo": "anz-tri-2-1.jpg",
+   "alt": "Anzuelo triple",
+   "autor": "Piotrek91",
+   "licencia": "CC BY-SA 2.5",
+   "fuente": "https://commons.wikimedia.org/wiki/File:TrebleHook.jpg"
+  },
+  {
+   "archivo": "anz-tri-2-2.jpg",
+   "alt": "Señuelos con anzuelo triple",
+   "autor": "Pohled 111",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Vl%C3%A1%C4%8Dec%C3%AD_n%C3%A1strahy_-_DEVON_ROTA%C4%8CKY_07.jpg"
+  }
+ ],
+ "ANZ-OCT-60": [
+  {
+   "archivo": "anz-oct-60-1.jpg",
+   "alt": "Anzuelo de acero negro",
+   "autor": "AntanO",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fish-hook.JPG"
+  }
+ ],
+ "ANZ-KAH-10": [
+  {
+   "archivo": "anz-kah-10-1.jpg",
+   "alt": "Anzuelo de curva amplia",
+   "autor": "Autor de Wikimedia Commons (ver página)",
+   "licencia": "Dominio público",
+   "fuente": "https://commons.wikimedia.org/wiki/File:FishHooks.JPG"
+  },
+  {
+   "archivo": "anz-kah-10-2.jpg",
+   "alt": "Anzuelos en varios tamaños",
+   "autor": "Лапоть",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_hooks_-_13-15c_-_Nizhny_Novgorod_Kremlin.jpg"
+  }
+ ],
+ "ANZ-ABE-6": [
+  {
+   "archivo": "anz-abe-6-1.jpg",
+   "alt": "Anzuelo Aberdeen dorado de alambre fino",
+   "autor": "MrX",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fish_hook.png"
+  }
+ ],
+ "ANZ-SUR-100": [
+  {
+   "archivo": "anz-sur-100-1.jpg",
+   "alt": "Caja organizadora con surtido de anzuelos y moscas",
+   "autor": "Free Public Domain Illustrations by rawpixel",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/153584064@N07/44435613580"
+  }
+ ],
+ "SEN-CUC-28": [
+  {
+   "archivo": "sen-cuc-28-1.jpg",
+   "alt": "Cucharilla metálica con anzuelo triple",
+   "autor": "Danndorfer1914",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Ein_goldener_Blinker.jpg"
+  },
+  {
+   "archivo": "sen-cuc-28-2.jpg",
+   "alt": "Surtido de cucharillas",
+   "autor": "George Chernilevsky",
+   "licencia": "Dominio público",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Spoon-bait_2008_G1.jpg"
+  }
+ ],
+ "SEN-POP-12": [
+  {
+   "archivo": "sen-pop-12-1.jpg",
+   "alt": "Poppers de superficie",
+   "autor": "Stalane",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:GT_Popper_Fishing_Lures.png"
+  },
+  {
+   "archivo": "sen-pop-12-2.jpg",
+   "alt": "Poppers con plumas",
+   "autor": "Kevin Behrendt",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Popper_zum_Angeln.jpg"
+  }
+ ],
+ "SEN-MIN-9": [
+  {
+   "archivo": "sen-min-9-1.jpg",
+   "alt": "Señuelo minnow dorado",
+   "autor": "Indiana jo",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:DAIWA_AYUING.jpg"
+  },
+  {
+   "archivo": "sen-min-9-2.jpg",
+   "alt": "Señuelos minnow de colores",
+   "autor": "Raboe001",
+   "licencia": "CC BY-SA 2.5",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Angeln_zubehoer_wobbler_01.jpg"
+  }
+ ],
+ "SEN-JIG-60": [
+  {
+   "archivo": "sen-jig-60-1.jpg",
+   "alt": "Jigs metálicos",
+   "autor": "Danndorfer1914",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Schmale_und_l%C3%A4ngliche_Blinker.jpg"
+  },
+  {
+   "archivo": "sen-jig-60-2.jpg",
+   "alt": "Jigs con anzuelo triple",
+   "autor": "www.ilkkajukarainen.fi",
+   "licencia": "CC BY-SA 2.0",
+   "fuente": "https://www.flickr.com/photos/130333033@N08/48312119011"
+  }
+ ],
+ "SEN-PLU-DOR": [
+  {
+   "archivo": "sen-plu-dor-1.jpg",
+   "alt": "Plumas de arrastre rojas y blancas",
+   "autor": "Food Stories",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/10561980@N06/13823000784"
+  },
+  {
+   "archivo": "sen-plu-dor-2.jpg",
+   "alt": "Plumas de arrastre",
+   "autor": "Food Stories",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/10561980@N06/13822735973"
+  }
+ ],
+ "SEN-VIN-10": [
+  {
+   "archivo": "sen-vin-10-1.jpg",
+   "alt": "Señuelos de vinil suave",
+   "autor": "Raboe001",
+   "licencia": "CC BY-SA 2.5",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Angeln_zubehoer_twister_01.jpg"
+  },
+  {
+   "archivo": "sen-vin-10-2.jpg",
+   "alt": "Vinil con cabeza plomada",
+   "autor": "George Chernilevsky",
+   "licencia": "Dominio público",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Jig-Twister_lure_2009_G1.jpg"
+  }
+ ],
+ "SEN-TRA-20": [
+  {
+   "archivo": "sen-tra-20-1.jpg",
+   "alt": "Señuelo de arrastre con faldón",
+   "autor": "Food Stories",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/10561980@N06/13822751013"
+  },
+  {
+   "archivo": "sen-tra-20-2.jpg",
+   "alt": "Señuelo de arrastre tipo pulpo",
+   "autor": "松岡明芳",
+   "licencia": "Dominio público",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Octopus_ocellatus_(catch).jpg"
+  }
+ ],
+ "CAN-SPN-21": [
+  {
+   "archivo": "can-spn-21-1.jpg",
+   "alt": "Caña spinning completa",
+   "autor": "Vincas.k",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Spiningas_zvejybai.jpg"
+  },
+  {
+   "archivo": "can-spn-21-2.jpg",
+   "alt": "Caña con carrete spinning",
+   "autor": "Peter van der Sluijs",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Emmrod_fishingrod_with_round_goby_with_spawn.jpg"
+  },
+  {
+   "archivo": "can-spn-21-3.jpg",
+   "alt": "Mango de la caña con carrete",
+   "autor": "JaredMcKenzie",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:A_3000_sized_spinning_reel.jpg"
+  }
+ ],
+ "CAN-SRF-36": [
+  {
+   "archivo": "can-srf-36-1.jpg",
+   "alt": "Caña de surf en la playa",
+   "autor": "Atarom",
+   "licencia": "Dominio público",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Ca%C3%B1aDePescaPlayaTardeMediterraneo.jpg"
+  },
+  {
+   "archivo": "can-srf-36-2.jpg",
+   "alt": "Cañas de surf en soporte",
+   "autor": "Sergi Coll",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Casting_a_fishing_line_at_Ciutat_Jard%C3%AD_beach,_Palma,_January_2018.jpg"
+  },
+  {
+   "archivo": "can-srf-36-3.jpg",
+   "alt": "Pesca de surf en la orilla",
+   "autor": "seantoyer",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/16143699@N00/3255453565"
+  }
+ ],
+ "CAN-TRL-18": [
+  {
+   "archivo": "can-trl-18-1.jpg",
+   "alt": "Cañas de trolling con carretes grandes",
+   "autor": "Christian Steen",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/87974168@N00/1771203969"
+  },
+  {
+   "archivo": "can-trl-18-2.jpg",
+   "alt": "Carrete de trolling montado en la caña",
+   "autor": "Jason Boldero from UK",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:4501b_Blue_Marlin_-_an_even_match_(35733917566).jpg"
+  },
+  {
+   "archivo": "can-trl-18-3.jpg",
+   "alt": "Lancha de pesca deportiva con cañas de trolling",
+   "autor": "Grander13",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Coming_in...two_blues!_(4).jpg"
+  }
+ ],
+ "CAN-TEL-24": [
+  {
+   "archivo": "can-tel-24-1.jpg",
+   "alt": "Cañas listas para viajar",
+   "autor": "Sgt. Jacob H. Smith",
+   "licencia": "Dominio público",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Combat_Fly_Fishing_in_Baghdad_DVIDS162856.jpg"
+  },
+  {
+   "archivo": "can-tel-24-2.jpg",
+   "alt": "Caña corta con carrete",
+   "autor": "Peter van der Sluijs",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Goby_caught_with_a_little_rod_Sri_Lanka.jpg"
+  }
+ ],
+ "CAR-SPN-3000": [
+  {
+   "archivo": "car-spn-3000-1.jpg",
+   "alt": "Carrete spinning",
+   "autor": "France1978",
+   "licencia": "CC BY-SA 2.0",
+   "fuente": "https://www.flickr.com/photos/51764518@N02/24684570229"
+  },
+  {
+   "archivo": "car-spn-3000-2.jpg",
+   "alt": "Carrete spinning en la mano",
+   "autor": "JaredMcKenzie",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Daiwa_frearm_2500_1.jpg"
+  },
+  {
+   "archivo": "car-spn-3000-3.jpg",
+   "alt": "Carrete spinning montado en la caña",
+   "autor": "Jonathan Ewen & Stephen Ewen",
+   "licencia": "CC BY 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing-spinning-reel.JPG"
+  }
+ ],
+ "CAR-SPN-5000": [
+  {
+   "archivo": "car-spn-5000-1.jpg",
+   "alt": "Carrete spinning grande",
+   "autor": "George Chernilevsky",
+   "licencia": "CC BY 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_reel_2025_G1.jpg"
+  },
+  {
+   "archivo": "car-spn-5000-2.jpg",
+   "alt": "Bobina del carrete con línea",
+   "autor": "Judgefloro",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:0565Baliuag,_Bulacan_Proper_27.jpg"
+  },
+  {
+   "archivo": "car-spn-5000-3.jpg",
+   "alt": "Carrete spinning en la caña",
+   "autor": "Photo by Jan Tik from Flickr",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_reel.jpg"
+  }
+ ],
+ "CAR-TAM-30": [
+  {
+   "archivo": "car-tam-30-1.jpg",
+   "alt": "Carrete de tambor",
+   "autor": "R. Henrik Nilsson",
+   "licencia": "CC BY 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:1965_fishing_reeel_ABU_3000_Svaengsta_Sweden.jpg"
+  },
+  {
+   "archivo": "car-tam-30-2.jpg",
+   "alt": "Carrete de tambor con línea",
+   "autor": "Tobias Barkskog",
+   "licencia": "CC BY 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Rulle_-_panoramio.jpg"
+  },
+  {
+   "archivo": "car-tam-30-3.jpg",
+   "alt": "Carretes de tambor",
+   "autor": "mralan",
+   "licencia": "CC BY-NC-SA 2.0",
+   "fuente": "https://www.flickr.com/photos/60299848@N00/20401327996"
+  }
+ ],
+ "CAR-BAI-150": [
+  {
+   "archivo": "car-bai-150-1.jpg",
+   "alt": "Carrete baitcasting",
+   "autor": "Podknox",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/91198056@N00/3479081413"
+  },
+  {
+   "archivo": "car-bai-150-2.jpg",
+   "alt": "Carrete baitcasting de perfil bajo",
+   "autor": "Mikko J. Putkonen (Methem)",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Shimano_Corsair_CS_400_fishing_reel_20200613_001.jpg"
+  },
+  {
+   "archivo": "car-bai-150-3.jpg",
+   "alt": "Carrete baitcasting montado en la caña",
+   "autor": "Petey21",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Abu_Garcia_Ambassadeur_baitcasting_reel.jpg"
+  }
+ ],
+ "LIN-MON-15": [
+  {
+   "archivo": "lin-mon-15-1.jpg",
+   "alt": "Bobinas de monofilamento",
+   "autor": "Figure19",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Leska.jpg"
+  },
+  {
+   "archivo": "lin-mon-15-2.jpg",
+   "alt": "Bobinas de línea en tienda",
+   "autor": "Old Shoe Woman",
+   "licencia": "CC BY-NC-SA 2.0",
+   "fuente": "https://www.flickr.com/photos/83955435@N00/5112150"
+  }
+ ],
+ "LIN-MON-30": [
+  {
+   "archivo": "lin-mon-30-1.jpg",
+   "alt": "Bobina de monofilamento",
+   "autor": "Pohled 111",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Vlasec_na_dravce_-_Lidl_-_shop.jpg"
+  }
+ ],
+ "LIN-MON-50": [
+  {
+   "archivo": "lin-mon-50-1.jpg",
+   "alt": "Bobinas de monofilamento grueso",
+   "autor": "Pohled 111",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Vlasec_(Made_in_Japan).jpg"
+  }
+ ],
+ "LIN-TRE-30": [
+  {
+   "archivo": "lin-tre-30-1.jpg",
+   "alt": "Bobina de línea trenzada multicolor",
+   "autor": "George Chernilevsky",
+   "licencia": "CC BY 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_lines_2025_G1.jpg"
+  }
+ ],
+ "LIN-TRE-50": [
+  {
+   "archivo": "lin-tre-50-1.jpg",
+   "alt": "Línea trenzada multicolor",
+   "autor": "George Chernilevsky",
+   "licencia": "CC BY 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_lines_2025_G1.jpg"
+  }
+ ],
+ "LIN-ACE-30": [
+  {
+   "archivo": "lin-ace-30-1.jpg",
+   "alt": "Líderes de acero con broche y destorcedor",
+   "autor": "Raboe001",
+   "licencia": "CC BY-SA 2.5",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Angeln_zubehoer_wirbel_02.jpg"
+  }
+ ],
+ "PLO-OLI-1": [
+  {
+   "archivo": "plo-oli-1-1.jpg",
+   "alt": "Plomadas de plomo",
+   "autor": "Junyu-K",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:202510_Fishing_sinkers_(Close-up_photography_from_Taiwan).jpg"
+  }
+ ],
+ "PLO-OLI-2": [
+  {
+   "archivo": "plo-oli-2-1.jpg",
+   "alt": "Surtido de plomadas",
+   "autor": "Ruff tuff cream puff",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_weights_smaller_sizes.jpg"
+  }
+ ],
+ "PLO-PIR-4": [
+  {
+   "archivo": "plo-pir-4-1.jpg",
+   "alt": "Plomadas pirámide y de otros tipos",
+   "autor": "Raboe001",
+   "licencia": "CC BY-SA 2.5",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Angeln_zubehoer_grundblei_01.jpg"
+  },
+  {
+   "archivo": "plo-pir-4-2.jpg",
+   "alt": "Plomada pirámide",
+   "autor": "Chemicalinterest",
+   "licencia": "Dominio público",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Lead_sinker.JPG"
+  }
+ ],
+ "PLO-TRO-4": [
+  {
+   "archivo": "plo-tro-4-1.jpg",
+   "alt": "Plomo grande para trolling",
+   "autor": "R. Henrik Nilsson",
+   "licencia": "CC BY 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:84_gr_lead_fishing_sinker_7_by_2_cm.jpg"
+  }
+ ],
+ "FLO-ESP-S": [
+  {
+   "archivo": "flo-esp-s-1.jpg",
+   "alt": "Flotador de espuma rojo y blanco",
+   "autor": "Steve Snodgrass",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/10710442@N08/5490362799"
+  },
+  {
+   "archivo": "flo-esp-s-2.jpg",
+   "alt": "Flotador rojo y blanco",
+   "autor": "Santeri Viinamäki",
+   "licencia": "CC BY 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_float.jpg"
+  }
+ ],
+ "FLO-BAL-M": [
+  {
+   "archivo": "flo-bal-m-1.jpg",
+   "alt": "Flotadores de balsa pintados",
+   "autor": "JrawX",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fishing_floats.png"
+  },
+  {
+   "archivo": "flo-bal-m-2.jpg",
+   "alt": "Surtido de flotadores",
+   "autor": "Tomomarusan",
+   "licencia": "CC BY 2.5",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Floaters(fishing).JPG"
+  }
+ ],
+ "ACC-HIE-25": [
+  {
+   "archivo": "acc-hie-25-1.jpg",
+   "alt": "Hielera abierta",
+   "autor": "Meganbeckett27",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Large_cooler_box.jpg"
+  },
+  {
+   "archivo": "acc-hie-25-2.jpg",
+   "alt": "Hielera azul",
+   "autor": "Lianna Henwood",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:WTW_NOV_2013_Lianna_Henwood_055.JPG"
+  }
+ ],
+ "ACC-CHA-ADU": [
+  {
+   "archivo": "acc-cha-adu-1.jpg",
+   "alt": "Chaleco salvavidas rojo",
+   "autor": "Santeri Viinamäki",
+   "licencia": "CC BY-SA 4.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Red_life_jacket.jpg"
+  },
+  {
+   "archivo": "acc-cha-adu-2.jpg",
+   "alt": "Chalecos salvavidas de varias tallas",
+   "autor": "vastateparksstaff",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Livery_Lifejackets_2_James_River_State_Park_(14504377560).jpg"
+  }
+ ],
+ "ACC-PIN-18": [
+  {
+   "archivo": "acc-pin-18-1.jpg",
+   "alt": "Pinzas de punta larga",
+   "autor": "Raysonho @ Open Grid Scheduler / Grid Engine",
+   "licencia": "CC0 (dominio público)",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Long-nosePliers.jpg"
+  }
+ ],
+ "ACC-CAJ-3": [
+  {
+   "archivo": "acc-caj-3-1.jpg",
+   "alt": "Caja de pesca cerrada",
+   "autor": "btwashburn",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/21608680@N00/51922973384"
+  },
+  {
+   "archivo": "acc-caj-3-2.jpg",
+   "alt": "Caja de pesca abierta con bandejas",
+   "autor": "btwashburn",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/21608680@N00/51922640041"
+  },
+  {
+   "archivo": "acc-caj-3-3.jpg",
+   "alt": "Caja organizadora con señuelos",
+   "autor": "Ch-info.ch",
+   "licencia": "CC BY-SA 3.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Fischen_Schweiz_008.JPG"
+  }
+ ],
+ "KIT-MUE-01": [
+  {
+   "archivo": "kit-mue-01-1.jpg",
+   "alt": "Caña con carrete lista para pescar en el muelle",
+   "autor": "Don DeBold from San Jose, CA, USA",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://commons.wikimedia.org/wiki/File:Orange_Juice_and_Fishing_Pole_(14638863390).jpg"
+  },
+  {
+   "archivo": "kit-mue-01-2.jpg",
+   "alt": "Bolsa con equipo de pesca",
+   "autor": "midnightcomm",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/35456333@N00/603395808"
+  }
+ ],
+ "KIT-SRF-01": [
+  {
+   "archivo": "kit-srf-01-1.jpg",
+   "alt": "Pesca de surfcasting",
+   "autor": "ewan traveler",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/44326132@N00/3758134370"
+  },
+  {
+   "archivo": "kit-srf-01-2.jpg",
+   "alt": "Pesca en la orilla del mar",
+   "autor": "seantoyer",
+   "licencia": "CC BY 2.0",
+   "fuente": "https://www.flickr.com/photos/16143699@N00/3255453565"
+  }
+ ]
+}

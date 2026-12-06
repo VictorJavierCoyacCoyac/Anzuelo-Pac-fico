@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="csrf-token" content="{{ csrf_token() }}">
+  <meta name="description" content="Anzuelo Pacífico: tienda en línea de artículos de pesca en Sinaloa. El anzuelo correcto para cada pez del Pacífico.">
+  <title>{% block titulo %}Inicio{% endblock %} · Anzuelo Pacífico</title>
+  <link rel="icon" href="{{ url_for('static', filename='img/logo-icono.png') }}" type="image/png">
+  <link rel="apple-touch-icon" href="{{ url_for('static', filename='img/logo-icono-180.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/estilos.css') }}">
+</head>
+<body>
+{% set ruta = request.path %}
+<a class="saltar" href="#contenido">Saltar al contenido</a>
+<header class="encabezado">
+  <div class="contenedor barra">
+    <a class="logo" href="{{ url_for('tienda.inicio') }}"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Anzuelo Pacífico — ir al inicio" width="400" height="176"></a>
+    <button class="hamburguesa" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span></span><span></span><span></span><span class="sr">Abrir menú</span>
+    </button>
+    <nav id="menu-principal" class="menu" aria-label="Menú principal">
+      <ul class="menu-lista">
+        <li><a href="{{ url_for('tienda.inicio') }}" {% if ruta == '/' %}class="activo" aria-current="page"{% endif %}>Inicio</a></li>
+        <li class="con-sub">
+          <a href="{{ url_for('tienda.catalogo') }}" {% if ruta.startswith('/catalogo') or ruta.startswith('/producto') %}class="activo"{% endif %}>Catálogo</a>
+          <button class="abrir-sub" type="button" aria-expanded="false" aria-label="Ver categorías">▾</button>
+          <ul class="submenu">
+            {% for c in categorias_menu %}
+            <li><a href="{{ url_for('tienda.catalogo', cat=c.slug) }}"><img src="{{ url_for('static', filename=c.icono) }}" alt="" width="26" height="26">{{ c.nombre }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+        <li><a href="{{ url_for('tienda.laboratorio') }}" class="{% if ruta.startswith('/laboratorio') %}activo{% endif %} destacar">Laboratorio de Anzuelos</a></li>
+        <li><a href="{{ url_for('tienda.temporadas') }}" {% if ruta.startswith('/temporadas') %}class="activo"{% endif %}>Temporadas</a></li>
+        {% if usuario and usuario.rol == 'admin' %}
+        <li><a href="{{ url_for('admin.dashboard') }}" {% if ruta.startswith('/admin') %}class="activo"{% endif %}>Panel</a></li>
+        {% endif %}
+      </ul>
+      <form class="buscar" action="{{ url_for('tienda.catalogo') }}" method="get" role="search">
+        <label class="sr" for="buscar-q">Buscar productos</label>
+        <input id="buscar-q" type="search" name="q" placeholder="Buscar…" title="Busca por nombre o SKU" value="{{ request.args.get('q', '') if ruta == '/catalogo' else '' }}">
+        <button type="submit" aria-label="Buscar"><svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg></button>
+      </form>
+      <div class="menu-acciones">
+        {% if usuario %}
+        <a class="accion" href="{{ url_for('cuenta.notificaciones') }}" aria-label="Notificaciones{% if notif_no_leidas %} ({{ notif_no_leidas }} sin leer){% endif %}">
+          <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="etiqueta-accion">Avisos</span>
+          <span class="contador {% if not notif_no_leidas %}vacio{% endif %}">{{ notif_no_leidas }}</span>
+        </a>
+        <a class="accion" href="{{ url_for('cuenta.pedidos') }}">
+          <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <span class="etiqueta-accion">Mi cuenta</span>
+        </a>
+        <form method="post" action="{{ url_for('cuenta.logout') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button class="accion" type="submit" title="Cerrar sesión de {{ usuario.nombre }}">
+            <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+            <span class="etiqueta-accion">Salir</span>
+          </button>
+        </form>
+        {% else %}
+        <a class="accion" href="{{ url_for('cuenta.login') }}">
+          <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+          <span class="etiqueta-accion">Iniciar sesión</span>
+        </a>
+        {% endif %}
+        <a class="accion" href="{{ url_for('carrito.ver') }}" aria-label="Carrito ({{ carrito_cuenta }} artículos)">
+          <svg class="icono" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2.5 3h2.6l2.6 12.2a2 2 0 0 0 2 1.6h8.4a2 2 0 0 0 2-1.5L22 7H6"/></svg>
+          <span class="etiqueta-accion">Carrito</span>
+          <span id="contador-carrito" class="contador {% if not carrito_cuenta %}vacio{% endif %}">{{ carrito_cuenta }}</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+</header>
+{% block aviso_superior %}{% endblock %}
+
+<main id="contenido">
+  {% with mensajes = get_flashed_messages(with_categories=true) %}
+  {% if mensajes %}
+  <div class="contenedor mensajes" role="status">
+    {% for categoria, texto in mensajes %}<div class="mensaje {{ categoria }}">{{ texto }}</div>{% endfor %}
+  </div>
+  {% endif %}
+  {% endwith %}
+  {% block contenido %}{% endblock %}
+</main>
+
+<footer class="pie">
+  <div class="contenedor">
+    <div class="pie-columnas">
+      <div>
+        <span class="pie-logo"><img src="{{ url_for('static', filename='img/logo.png') }}" alt="Anzuelo Pacífico" width="400" height="176"></span>
+        <p><em>“El anzuelo correcto para cada pez del Pacífico.”</em></p>
+        <p class="chico">Atendemos a pescadores de Culiacán, Altata, Navolato y Mazatlán. Envío en Culiacán en 24 h, recoge en tienda y cambios en 30 días.</p>
+      </div>
+      <div>
+        <h3>Tienda</h3>
+        <ul>
+          <li><a href="{{ url_for('tienda.catalogo') }}">Catálogo</a></li>
+          <li><a href="{{ url_for('tienda.laboratorio') }}">Laboratorio de Anzuelos</a></li>
+          <li><a href="{{ url_for('tienda.temporadas') }}">¿Qué pica este mes?</a></li>
+          <li><a href="{{ url_for('carrito.ver') }}">Carrito</a></li>
+          <li><a href="{{ url_for('tienda.creditos') }}">Créditos de fotos</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Tu cuenta</h3>
+        <ul>
+          {% if usuario %}
+          <li><a href="{{ url_for('cuenta.pedidos') }}">Mis pedidos</a></li>
+          <li><a href="{{ url_for('cuenta.notificaciones') }}">Notificaciones</a></li>
+          {% else %}
+          <li><a href="{{ url_for('cuenta.login') }}">Iniciar sesión</a></li>
+          <li><a href="{{ url_for('cuenta.registro') }}">Crear cuenta</a></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<dialog id="dialogo-kit" class="dialogo" aria-labelledby="kit-titulo">
+  <div class="dialogo-cabecera">
+    <img id="kit-pez-img" src="{{ url_for('static', filename='img/logo-icono.png') }}" alt="" width="96" height="52">
+    <div>
+      <h2 id="kit-titulo">Arma tu equipo</h2>
+      <div id="kit-subtitulo" class="chico"></div>
+    </div>
+    <button type="button" class="dialogo-cerrar" data-cerrar-dialogo aria-label="Cerrar">×</button>
+  </div>
+  <div class="dialogo-cuerpo"><div id="kit-contenido" class="kit-panel"><p>Cargando…</p></div></div>
+</dialog>
+
+<script src="{{ url_for('static', filename='js/comun.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/carrito.js') }}" defer></script>
+<script src="{{ url_for('static', filename='js/kit.js') }}" defer></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block contenido %}
+{% set r = request.path %}
+<div class="contenedor admin-layout">
+  <nav class="admin-menu" aria-label="Panel de administración">
+    <div class="seccion-menu">Operación</div>
+    <a href="{{ url_for('admin.dashboard') }}" class="{{ 'activo' if r in ('/admin', '/admin/') else '' }}">📊 Dashboard</a>
+    <a href="{{ url_for('admin.pedidos') }}" class="{{ 'activo' if r.startswith('/admin/pedidos') else '' }}">🧾 Pedidos</a>
+    <a href="{{ url_for('admin.inventario') }}" class="{{ 'activo' if r.startswith('/admin/inventario') else '' }}">📦 Inventario</a>
+    <a href="{{ url_for('admin.productos') }}" class="{{ 'activo' if r.startswith('/admin/productos') else '' }}">🪝 Productos</a>
+    <div class="seccion-menu">Valor agregado</div>
+    <a href="{{ url_for('admin.kits') }}" class="{{ 'activo' if r.startswith('/admin/kits') else '' }}">🎣 Kits por especie</a>
+    <a href="{{ url_for('admin.cupones') }}" class="{{ 'activo' if r.startswith('/admin/cupones') else '' }}">🏷️ Cupones</a>
+    <a href="{{ url_for('admin.avisos') }}" class="{{ 'activo' if r.startswith('/admin/avisos') else '' }}">🔔 Lista de espera</a>
+    <a href="{{ url_for('admin.temporadas') }}" class="{{ 'activo' if r.startswith('/admin/temporadas') else '' }}">📅 Temporadas</a>
+  </nav>
+  <div class="admin-contenido">
+    {% block admin %}{% endblock %}
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{{ url_for('static', filename='js/admin.js') }}" defer></script>{% endblock %}

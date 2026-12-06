@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import estado %}
+{% block titulo %}Mis pedidos{% endblock %}
+{% block contenido %}
+<div class="contenedor">
+  <div class="fila-entre mt">
+    <div>
+      <h1 class="mb0">Mis pedidos</h1>
+      <p class="texto-gris mb0">Hola, {{ usuario.nombre }} · {{ usuario.email }}</p>
+    </div>
+    <a class="btn btn-borde btn-chico" href="{{ url_for('cuenta.notificaciones') }}">Notificaciones{% if notif_no_leidas %} ({{ notif_no_leidas }}){% endif %}</a>
+  </div>
+  {% if pedidos %}
+  <div class="tabla-envoltura mt">
+    <table class="tabla">
+      <thead><tr><th>Folio</th><th>Fecha</th><th>Entrega</th><th>Pago</th><th class="num">Total</th><th>Estado</th><th></th></tr></thead>
+      <tbody>
+        {% for p in pedidos %}
+        <tr>
+          <td class="folio">{{ p.folio }}</td>
+          <td>{{ p.creado_en|fecha_hora }}</td>
+          <td>{{ 'Recoger en tienda' if p.tipo_entrega == 'tienda' else 'Domicilio' }}</td>
+          <td>{{ METODOS_PAGO.get(p.metodo, '—') }}</td>
+          <td class="num">{{ p.total|dinero }}</td>
+          <td>{{ estado(p.estado) }}</td>
+          <td><a href="{{ url_for('cuenta.pedido', folio=p.folio) }}">Ver detalle</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="vacio-estado tarjeta mt">
+    <h2>Aún no tienes pedidos</h2>
+    <p>Usa el cupón <strong>PRIMERAPESCA</strong> en tu primera compra.</p>
+    <a class="btn" href="{{ url_for('tienda.catalogo') }}">Ir al catálogo</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
